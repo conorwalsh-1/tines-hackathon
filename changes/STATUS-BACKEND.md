@@ -1,4 +1,4 @@
 # STATUS-BACKEND
 Done: all 26 contract actions built as 3 Tines 3B workflows (`space/headCount Guest API`, `space/headCount Organiser API` + hourly Scheduler, `space/headCount Notifications`); `npx tsx scripts/contract-test.ts --reset` passes 27/27 against the local 3B stand-in (`bun scripts/local-3b.ts`). Not yet live in the 3B tenant: no action is marked live until it passes against the real route URLs. FRONTEND: stay on mocks until this line lists live actions.
-Doing next: push to a 3B draft branch, prove Vercel → 3B route calls (external_id auth), set Resend/Places/AI keys, then mark Sync 1 actions live here.
+Doing next: push the 3 workflows live (the example workflow is removed: the tenant allows 3 in total), prove Vercel → 3B route calls (external_id auth), set Resend/Places/AI keys, then mark Sync 1 actions live here.
 Blocked/workaround: none. Venue search and chase drafts finish inside the request but still return `status:"pending"` per contract; the first poll returns `done`. Backend-only extra actions: `reset_demo`, `admin_set_config` (not in the contract, no CR needed).

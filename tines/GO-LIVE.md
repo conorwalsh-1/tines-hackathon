@@ -2,26 +2,31 @@
 
 Secrets and route URLs never go in git or chat. Share them in person; everyone puts them in `.env.local`.
 
-## 0. First 30 minutes: prove Vercel → 3B works (riskiest unknown)
+## 0. Put the 3 workflows live and prove Vercel → 3B works (riskiest unknown)
 
-What we know from the tenant's own API spec (`/api/v1/openapi.json`): `route_auth` accepts
-`public | external_id | tenant | sso | connected_app | space`, and `external_id` means "anyone holding the
-unguessable URL". All three headCount routes use `external_id`. Still unproven: the exact URL shape, whether a
-draft branch serves routes, the `cron` key name, and whether two workflows share the `headcount` volume.
+The tenant allows **3 workflows in total, counted across all branches**, so a draft branch can't hold our 3 while
+3B's example workflow still exists. The example has been removed from `space/`, so pushing `main` replaces it with
+ours. `route_auth = "external_id"` is a real 3B option (from the tenant's `/api/v1/openapi.json`): anyone holding
+the unguessable route URL can call it.
 
 ```bash
-scripts/space.sh pull                 # take 3B's latest first
-scripts/sync-lib.sh                   # copy tines/lib into each step
-scripts/space.sh push headcount-probe    # draft branch: no live slot used
+git checkout integration && git pull
+scripts/sync-lib.sh                       # copy tines/lib into each step
+scripts/space.sh push main --live         # removes the example, puts our 3 workflows live
+scripts/space.sh pull                     # bring back any ids/changes 3B committed
 ```
 
-In 3B, open each headCount workflow on the `headcount-probe` branch and copy each route's URL from its route settings. Then from any machine outside 3B (this is what Vercel does):
+If 3B still rejects the push with "up to 3 workflows", delete the leftover example branch in 3B
+(`example-new-hire-onboarding-portal/filter-the-overview-by-department`) and push again.
+
+In 3B, check each workflow built without errors, then copy the route URLs for `/headcount-guest`, `/headcount-org`
+and `/headcount-notify` from the route settings. From any machine outside 3B (this is what Vercel does):
 
 ```bash
 curl -s -X POST "$GUEST_URL" -H 'content-type: application/json' -d '{"action":"get_invite","data":{"token":"tok_darragh"}}'
 ```
 
-Pass = `{"ok":true,"data":{"event":{"event_id":"evt_xmas",…`. Then run the full contract test with the four `TINES_*` vars in `.env.local`:
+Pass = `{"ok":true,"data":{"event":{"event_id":"evt_xmas",…`. Then put both URLs in `.env.local` and run:
 
 ```bash
 npx tsx scripts/contract-test.ts --reset
@@ -31,8 +36,7 @@ npx tsx scripts/contract-test.ts --reset
 
 **If a check fails:**
 - 401/403/redirect to sign-in → the route isn't `external_id`; check the step's route settings in 3B.
-- Routes only work on `main` → ask the team before pushing live (`scripts/space.sh push main --live` uses live slots: we need 3).
-- Dashboard doesn't see the RSVP (volume not shared across workflows) → move the `Guest API` step folder into `headCount Organiser API/` (2 routes in one workflow; Notifications stays separate). No code change needed.
+- Dashboard doesn't see the RSVP (volumes not shared across workflows) → move the `Guest API` step folder into `headCount Organiser API/`, delete the now-empty `headCount Guest API/`, sync, push. No code change needed, and it frees a workflow slot.
 - Scheduler never runs → check the cron key in 3B's step settings. The demo uses the "Run reminders now" button anyway.
 
 ## 1. Outside services (sign up in the project tenant's name, not personal accounts if avoidable)

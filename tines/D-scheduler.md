@@ -29,4 +29,4 @@ All messages go through the router ([C](C-notifications.md)), so channel choice 
 
 - **Zero everything:** by design outside the windows above. To rehearse, move `rsvp_deadline` or `starts_at` with `update_event` (this broadcasts an update; use `reset_demo` afterwards).
 - **Digest looks missing:** one per event per Dublin day, and only from 08:00 Dublin. A second run the same day sends none.
-- **Cron not firing:** the Organiser workflow is not live (draft branches do not run cron). Push live with the team's OK.
+- **Cron not firing:** the Organiser workflow is not live (draft branches do not run cron). Check it was pushed to `main`.

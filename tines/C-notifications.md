@@ -47,4 +47,4 @@ Messages are created as side effects of other actions (`submit_rsvp`, `complete_
 - **Everything shows `simulated`:** no Resend key. Set `RESEND_API_KEY` (and `RESEND_FROM`, a verified sender) on the `Send notification` step, or in the volume config if `HEADCOUNT_NOTIFY_URL` is *not* set.
 - **`failed` with `notify HTTP 401`:** `HEADCOUNT_NOTIFY_SECRET` differs between router and the Notifications step.
 - **`failed` with `resend 403`/`422`:** unverified sender or recipient (test sender only mails the account owner).
-- **Notifications workflow not live:** if all 3 live slots are not available, leave `HEADCOUNT_NOTIFY_URL` unset; the router then sends directly.
+- **Notifications workflow not live:** if the Notifications workflow can't be deployed, leave `HEADCOUNT_NOTIFY_URL` unset; the router then sends directly.

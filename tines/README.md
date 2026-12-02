@@ -42,11 +42,11 @@ TINES_GUEST_API_URL=http://localhost:8787/headcount-guest TINES_ORG_API_URL=http
   npx tsx scripts/contract-test.ts [--only a,b] [--reset]   # optional TINES_*_API_SECRET for the Bearer secret
 
 scripts/space.sh pull                     # bring 3B's latest main into space/
-scripts/space.sh push <draft-branch>      # push to a 3B draft branch (no live slot used)
+scripts/space.sh push main --live         # deploy (the tenant allows 3 workflows in total, across all branches)
 scripts/space.sh push main --live         # LIVE. Uses a live-workflow slot. Only with the team's OK.
 ```
 
-The Guest and Organiser workflows each need one live slot, and Notifications a third, so all 3 slots are used when everything is live. 3B assigns workflow ids on first push.
+The tenant allows 3 workflows in total, counted across all branches, and headCount uses all 3, so 3B's example workflow was removed. A draft branch that edits these same 3 workflows is fine; one that adds a 4th is rejected. 3B assigns workflow ids on first push.
 
 ## Settings
 

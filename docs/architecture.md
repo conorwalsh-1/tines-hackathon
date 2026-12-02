@@ -41,5 +41,5 @@ flowchart LR
 - **Idempotent payments.** `complete_payment` on a finished session returns the same result without re-marking guests or re-sending the receipt, so webhook retries are safe.
 - **One file per record.** Storage is `/storage/headcount/<kind>/<id>.json`, written atomically, so concurrent requests never clobber each other; no database to run.
 - **Self-seeding.** The first request loads the demo scenario; `reset_demo` restores it for rehearsals.
-- **Three workflows, three live slots.** Stories A to F map onto Guest API, Organiser API (+ Scheduler) and Notifications; shared code lives in `tines/lib`.
+- **Three workflows, the tenant's full allowance.** Stories A to F map onto Guest API, Organiser API (+ Scheduler) and Notifications; shared code lives in `tines/lib`.
 - **Stripe** is a disabled production path (checkout session + signature check are written but off); the demo uses a test checkout.

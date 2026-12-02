@@ -16,6 +16,7 @@ export async function downloadCalendar(token: string): Promise<boolean> {
 export function localPath(url: string) {
   try {
     const u = new URL(url, window.location.origin);
+    if (u.hash.startsWith("#/")) return u.hash.slice(1); // 3B bundle links: /app#/pay/<token>?s=…
     const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
     const path = base && u.pathname.startsWith(base) ? u.pathname.slice(base.length) || "/" : u.pathname;
     return path + u.search; // router.push adds basePath itself

@@ -1,5 +1,5 @@
 "use client";
-import { BASE } from "@/lib/params";
+import { appHref } from "@/lib/params";
 import { useState } from "react";
 import type { DashboardView, Guest, OrgActions } from "@/contracts/types";
 import { orgApi } from "@/lib/api";
@@ -116,16 +116,16 @@ export function GuestsTab({ view, filter, setFilter, onAdd, onSend, onCash }: { 
                 className={btnSecondary}
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(`${location.origin}${BASE}/i/${open.token}`);
+                    await navigator.clipboard.writeText(`${location.origin}${appHref(`/i/${open.token}`)}`);
                     toast("✓ Invite link copied");
                   } catch {
-                    toast(`${location.origin}${BASE}/i/${open.token}`);
+                    toast(`${location.origin}${appHref(`/i/${open.token}`)}`);
                   }
                 }}
               >
                 Copy invite link
               </button>
-              <a className={btnSecondary} href={`${BASE}/i/${open.token}`} target="_blank" rel="noreferrer">
+              <a className={btnSecondary} href={appHref(`/i/${open.token}`)} target="_blank" rel="noreferrer">
                 Open their invite ↗
               </a>
               {open.rsvp === "yes" && open.payment_status === "unpaid" && (

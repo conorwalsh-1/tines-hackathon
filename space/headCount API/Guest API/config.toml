@@ -1,7 +1,6 @@
 color = "sky"
 output = true
 route = "/headcount-guest"
-route_auth = "external_id"
-external_id = "__EXTERNAL_ID_GUEST__"
+route_auth = "tenant"
 route_type = "api"
 timeout = 30

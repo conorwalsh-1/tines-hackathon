@@ -25,13 +25,14 @@ export async function parseRequest(): Promise<ParsedRequest> {
 
 const STATUS: Record<number, string> = { 200: "OK", 400: "Bad Request", 401: "Unauthorized", 404: "Not Found", 405: "Method Not Allowed", 500: "Internal Server Error" };
 
-export function respond(status: number, data: unknown): never {
+export function respond(status: number, data: unknown, extra: Record<string, string> = {}): never {
   const payload = JSON.stringify(data);
   const head = [
     `HTTP/1.1 ${status} ${STATUS[status] ?? "OK"}`,
     "Content-Type: application/json; charset=utf-8",
     "Cache-Control: no-store",
     `Content-Length: ${Buffer.byteLength(payload)}`,
+    ...Object.entries(extra).map(([k, v]) => `${k}: ${v}`),
     "",
     "",
   ].join("\r\n");

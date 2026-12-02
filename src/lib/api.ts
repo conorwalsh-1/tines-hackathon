@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import type { ApiResult, GuestActions, OrgActions } from "@/contracts/types";
 import { BASE } from "@/lib/params";
 
+// The 3B bundle calls the Guest/Organiser API routes directly; Next.js goes through its own /api proxy.
+const GUEST = process.env.NEXT_PUBLIC_GUEST_API || `${BASE}/api/guest`;
+const ORG = process.env.NEXT_PUBLIC_ORG_API || `${BASE}/api/org`;
+
 async function call<T>(path: string, action: string, data: unknown): Promise<ApiResult<T>> {
   try {
     const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, data }), cache: "no-store" });
@@ -14,9 +18,9 @@ async function call<T>(path: string, action: string, data: unknown): Promise<Api
   }
 }
 
-export const guestApi = <A extends keyof GuestActions>(action: A, data: GuestActions[A]["in"]) => call<GuestActions[A]["out"]>(`${BASE}/api/guest`, action, data);
-export const orgApi = <A extends keyof OrgActions>(action: A, data: OrgActions[A]["in"]) => call<OrgActions[A]["out"]>(`${BASE}/api/org`, action, data);
-export const logout = () => call<Record<string, never>>(`${BASE}/api/org`, "logout", {});
+export const guestApi = <A extends keyof GuestActions>(action: A, data: GuestActions[A]["in"]) => call<GuestActions[A]["out"]>(GUEST, action, data);
+export const orgApi = <A extends keyof OrgActions>(action: A, data: OrgActions[A]["in"]) => call<OrgActions[A]["out"]>(ORG, action, data);
+export const logout = () => call<Record<string, never>>(ORG, "logout", {});
 
 /** Poll an async action every intervalMs until `until(data)` is true, or it errors. Pass fn=null to stop. */
 export function usePoll<T>(fn: (() => Promise<ApiResult<T>>) | null, opts: { intervalMs?: number; until: (d: T) => boolean }) {

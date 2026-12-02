@@ -68,5 +68,5 @@ next-env.d.ts
 # 3B route external_ids (secrets, filled in by scripts/space.sh push)
 .3b-route-ids
 
-# Built web app (scripts/build-web.sh, added at push time)
+# Built web app (scripts/web/build.ts, added at push time)
 space/headCount API/Web/site/

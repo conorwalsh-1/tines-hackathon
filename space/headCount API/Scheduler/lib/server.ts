@@ -43,15 +43,25 @@ export function parseBody(raw: string): { action: string; data: Record<string, u
   }
 }
 
+const COOKIE = "rsvpay_session";
+const COOKIE_ATTRS = "Path=/; HttpOnly; Secure; SameSite=Lax";
+
+// Route steps. The web page calls these directly (same site, 3B sign-in via route_auth = "tenant"):
+// the organiser session travels in an httpOnly cookie, or as `session_token` for server callers.
 export async function serve(api: "guest" | "org"): Promise<never> {
   const req = await parseRequest();
   const fail = (status: number, error: string) => respond(200, { ok: false, error, status });
   if (req.method !== "POST") fail(405, "Use POST");
   await loadConfig();
-  // The external_id route URL is the main secret. A Bearer secret is checked too when one is configured.
+  const body = parseBody(req.body) ?? fail(400, "Malformed JSON body");
+  // Admin actions need the API secret (or the local stand-in); browsers can never reach them.
   const secret = setting("HEADCOUNT_API_SECRET");
   const bearer = (req.headers["authorization"] ?? "").replace(/^Bearer\s+/i, "");
-  if (secret && !timingSafeEqual(bearer, secret)) fail(401, "Unauthorized");
-  const body = parseBody(req.body) ?? fail(400, "Malformed JSON body");
-  return respond(200, await dispatch(api, body.action, body.data, body.session_token));
+  const trusted = process.env.HEADCOUNT_LOCAL === "1" || (!!secret && timingSafeEqual(bearer, secret));
+  if (ADMIN_ACTIONS.has(body.action) && !trusted) fail(400, "Unknown action");
+  const cookie = /(?:^|;\s*)rsvpay_session=([^;]+)/.exec(req.headers["cookie"] ?? "")?.[1];
+  if (api === "org" && body.action === "logout") respond(200, { ok: true, data: {} }, { "Set-Cookie": `${COOKIE}=; ${COOKIE_ATTRS}; Max-Age=0` });
+  const result = await dispatch(api, body.action, body.data, body.session_token ?? cookie);
+  const token = api === "org" && result.ok && (body.action === "verify_login" || body.action === "demo_login") ? (result.data as { session_token: string }).session_token : null;
+  return respond(200, result, token ? { "Set-Cookie": `${COOKIE}=${token}; ${COOKIE_ATTRS}; Max-Age=604800` } : {});
 }

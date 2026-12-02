@@ -10,7 +10,7 @@ const steps: Record<string, string> = {
   "/headcount-notify": "space/headCount Notifications/Send notification",
 };
 const prefixes: Record<string, string> = { "/app": "space/headCount API/Web" }; // webpage routes own their sub-paths
-const env = { APP_URL: `http://localhost:${process.env.PORT ?? 8787}/app`, ...process.env, HEADCOUNT_DATA_DIR: process.env.HEADCOUNT_DATA_DIR ?? resolve(root, ".local-3b") };
+const env = { HEADCOUNT_LOCAL: "1", APP_URL: `http://localhost:${process.env.PORT ?? 8787}/app`, ...process.env, HEADCOUNT_DATA_DIR: process.env.HEADCOUNT_DATA_DIR ?? resolve(root, ".local-3b") };
 const port = Number(process.env.PORT ?? 8787);
 
 Bun.serve({
@@ -26,6 +26,8 @@ Bun.serve({
     const rawBuf = Buffer.from(await new Response(proc.stdout).arrayBuffer());
     const raw = rawBuf.toString("latin1");
     await proc.exited;
+    // Webpage steps print plain HTML (like 3B's example); API steps print a raw HTTP response.
+    if (!raw.startsWith("HTTP/")) return new Response(rawBuf, { headers: { "content-type": "text/html; charset=utf-8" } });
     const sep = raw.indexOf("\r\n\r\n");
     const status = Number(raw.slice(9, 12)) || 502;
     const headers = new Headers();

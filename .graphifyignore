@@ -1,0 +1,7 @@
+# Graph code only: AST extraction is free; docs would be extracted by the model and cost tokens.
+docs/
+*.md
+.claude/
+.github/
+data/
+graphify-out/

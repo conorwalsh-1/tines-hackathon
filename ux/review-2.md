@@ -1,6 +1,6 @@
 # UX review 2 (full demo path)
 
-Reviewed: `integration` @ 55afb14, **production build** (`next build && next start`), mocks on. Walked SHARED §11 at 390×844 and 1920×1080: landing → Try the demo → dashboard → send Oisín → Darragh pays on the test checkout → dashboard €125 → Niamh cash + undo → Chase drafts → Venue finder → Set venue + broadcast → guest "Updated" banner → Outbox. No console errors.
+Reviewed: `integration` @ 55afb14 (wizard @ 2fcf47f), **production build** (`next build && next start`), mocks on. Walked SHARED §11 at 390×844 and 1920×1080: landing → Try the demo → dashboard → send Oisín → Darragh pays on the test checkout → dashboard €125 → Niamh cash + undo → Chase drafts → Venue finder → Set venue + broadcast → guest "Updated" banner → Outbox. No console errors.
 
 **Overall: the whole demo runs end to end on mocks.** The checkout, paid page, count-up tile, undo toast, venue cards with AI reasons, broadcast preview and the WhatsApp bubbles in the Outbox all look demo-ready. The remaining items are small.
 
@@ -22,7 +22,13 @@ FRONTEND: tick each item or write "deferred: reason". Ordered by demo impact. Ma
 
 - [ ] **7. Nice: the toast covers rows and follows you across tabs.** "Venue updated · 5 guests told" sat over Guests and Polls rows after switching tabs. Dismiss toasts on tab change, or move the toast above the sticky bar with a bottom margin.
 
-- [ ] **8. Nice: the wizard isn't built yet.** Demo step 2 ("create a quick new event, switch themes live") needs it. If it isn't ready by freeze, the presenter skips that step (the demo script already has this fallback). The theme carousel on the landing page still shows all 4 themes.
+- [ ] **8. Demo-blocking for step 2: the wizard won't reach the Theme step until Basics is complete.** On stage we want "type a title → Next → tap through the 4 themes". Today Next stops on "Pick a date" and "Enter a price".
+  Fix (`/events/new`): prefill sensible defaults (date = 2 weeks out, price = 0, reply-by = 6 days before), **or** only validate Basics on Create, not on Next. The spec says the Theme step must work before Basics is complete.
+
+- [ ] **9. Ugly at 390px: the wizard's Basics form overflows sideways.** The End time and Area fields are cut off at the right edge.
+  Fix: `min-w-0` on the grid children (or `grid-cols-[1fr_1fr]` for Start/End, and put Date on its own row).
+
+(Desktop wizard checked: the live phone preview is excellent. That's the money shot for step 2.)
 
 ## Checked and fine
 - Landing: clear headline, "Try the demo" goes straight to `evt_xmas`, the theme cards look great, and pricing is visible.

@@ -20,3 +20,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+@keyframes sheet { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes rise { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes pop { from { transform: scale(0.6); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes shimmer { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+
+/* Themed surfaces read these variables (set by ThemeVars). */
+.themed { background: var(--t-bg); color: var(--t-text); font-family: var(--t-body), system-ui, sans-serif; }
+.t-heading { font-family: var(--t-heading), serif; }
+.t-surface { background: var(--t-surface); border-radius: var(--t-radius); }
+.t-muted { color: var(--t-muted); }
+.t-btn { background: var(--t-primary); color: var(--t-on-primary); border-radius: var(--t-radius); }
+.t-btn-2 { background: var(--t-surface); color: var(--t-text); border: 1.5px solid var(--t-primary); border-radius: var(--t-radius); }
+.t-link { color: var(--t-primary); }
+.t-ring:focus-visible, .themed :focus-visible { outline: 3px solid var(--t-primary); outline-offset: 2px; }
+.skeleton { background: #e5e7eb; border-radius: 8px; animation: shimmer 1.2s ease-in-out infinite; }

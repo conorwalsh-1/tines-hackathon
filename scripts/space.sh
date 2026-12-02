@@ -20,7 +20,7 @@ swap() {
   while IFS='=' read -r k v; do
     [ -n "$k" ] || continue
     if [ "$mode" = fill ]; then from="__EXTERNAL_ID_${k}__"; to=$v; else from=$v; to="__EXTERNAL_ID_${k}__"; fi
-    grep -rl --include=config.toml -- "$from" "$dir" 2>/dev/null | while read -r f; do sed -i "s/$from/$to/g" "$f"; done
+    { grep -rl --include=config.toml -- "$from" "$dir" 2>/dev/null || true; } | while read -r f; do sed -i "s/$from/$to/g" "$f"; done
   done < "$IDS"
 }
 

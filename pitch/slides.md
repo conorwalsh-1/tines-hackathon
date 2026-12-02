@@ -19,8 +19,8 @@ Cue: switch to the live demo (`pitch/demo-script.md`).
 
 ## 4. How it works (20s)
 **"Every arrow is a workflow."**
-Visual: the architecture diagram from BACKEND's `docs/architecture.md`, simplified to 3 boxes: **Guest API** · **Organiser API** (venue finder, AI chase, scheduler) · **Notifications** (email real, SMS/WhatsApp simulated). Then flash the real Tines storyboard.
-Say: the app is a thin Next.js front end. Tines runs everything behind it: RSVPs, payments, reminders, the AI chase drafts and the AI venue finder.
+Visual: BACKEND's diagram in `docs/architecture.md`, simplified to 3 boxes on Tines 3B: **Guest API** · **Organiser API** (+ hourly scheduler, venue finder via Google Places, AI chase drafts) · **Notifications** (real email via Resend, SMS/WhatsApp simulated). Then flash the real Tines workflows.
+Say: the app is a thin Next.js front end on Vercel. Tines runs everything behind it: RSVPs, payments, reminders, the AI chase drafts and the AI venue finder.
 
 ## 5. Business model (15s)
 **Free for free events. 3% + €0.30 per paid ticket.**

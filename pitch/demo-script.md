@@ -19,6 +19,7 @@ Before going on: reset the seed data (BACKEND `tines/seed.md`), log out, open th
 | 12 | 2:55 | Slides 5–7 | Business model, what's next, ask | — |
 
 ## Rules for the live run
+- Demo from the Vercel URL (production build), never `npm run dev`: the dev badge covers buttons.
 - Zoom the browser to 125% on the projector. Close every other tab and notification.
 - Never type a URL live. Everything is a tab or a button.
 - If a step fails, say "here's one we made earlier" and use the fallback. Don't debug on stage.

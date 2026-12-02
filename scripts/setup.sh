@@ -17,3 +17,10 @@ command -v claude  >/dev/null && ok "Claude Code" || miss "Claude Code" "see htt
 
 echo "Installing graphify CLI (code graph for agents, pinned to match .claude/skills/graphify)"
 uv tool install "graphifyy==0.9.121" >/dev/null 2>&1 && ok "graphify" || miss "graphify" "uv tool install graphifyy==0.9.121"
+
+git config core.hooksPath .githooks && ok "git hooks (strip AI attribution from commit messages)"
+if [ -z "$(git config user.email)" ]; then
+  miss "git identity" "git config user.name \"<your GitHub name>\" && git config user.email \"<your GitHub email>\""
+else
+  ok "git identity: $(git config user.name) <$(git config user.email)>"
+fi

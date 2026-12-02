@@ -1,4 +1,4 @@
-export const brand = { name: "RSVPay", tagline: "Invites that collect the money." };
+export const brand = { name: "headCount", tagline: "Invites that collect the money." };
 export type ThemeTokens = {
   label: string; emoji: string; art: string; tone: string;
   colors: { bg: string; surface: string; primary: string; onPrimary: string; secondary: string; accent: string; text: string; muted: string };

@@ -151,7 +151,7 @@ export function mockGuest(action: keyof GuestActions, data: unknown): ApiResult<
     case "get_calendar": {
       const stamp = (iso: string) => iso.replace(/[-:]/g, "").replace(/\.\d{3}/, "");
       const ics = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RSVPay//EN", "BEGIN:VEVENT",
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//headCount//EN", "BEGIN:VEVENT",
         `UID:${ev.event_id}-${gu.guest_id}@rsvpay`, `DTSTAMP:${stamp(now())}`, `DTSTART:${stamp(ev.starts_at)}`,
         ...(ev.ends_at ? [`DTEND:${stamp(ev.ends_at)}`] : []),
         `SUMMARY:${ev.title}`, `LOCATION:${ev.venue_name}\\, ${ev.venue_address.replace(/,/g, "\\,")}`, `DESCRIPTION:${ev.description}\\n${inviteUrl(gu)}`,
@@ -352,7 +352,7 @@ export function mockOrg(action: keyof OrgActions, data: unknown, session: string
         x.last_nudged_at = now();
         nudges++;
       }
-      log(null, "organiser_digest", "Your daily RSVPay digest", "Here's where things stand across your events.");
+      log(null, "organiser_digest", "Your daily headCount digest", "Here's where things stand across your events.");
       return ok({ nudges, reminders: 0, digests: 1 });
     }
   }

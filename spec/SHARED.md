@@ -1,8 +1,8 @@
-# RSVPay — SHARED SPEC (identical on all 3 computers)
+# headCount — SHARED SPEC (identical on all 3 computers)
 
 > **How to use:** these files live in the repo under `spec/`. Each computer runs one agent. Start it with: *"Read `spec/SHARED.md` and `spec/<MODULE>.md` and follow them. You are the <MODULE> agent."* (or paste **this file + that computer's module file** (`FRONTEND.md`, `BACKEND.md` or `UX.md`) into the agent as its brief). This file is the single source of truth. If a module file seems to disagree with it, this file wins.
 >
-> Working product name: **RSVPay** (alternatives: Whip, Kitty, Rallied, Hostly). If the team changes the name, change it once in `src/design/tokens.ts` (`brand.name`) and nowhere else.
+> Product name: **headCount**. It lives once in `src/design/tokens.ts` (`brand.name`). Lowercase `rsvpay` in technical IDs (cookie `rsvpay_session`, `@rsvpay.test` emails, ICS UIDs) is unchanged on purpose: those are part of the frozen contract.
 
 ---
 
@@ -286,7 +286,7 @@ Venue suggestions (for mocks, `search_id` `srch_demo`): 5 plausible Limerick ven
 
 `src/design/tokens.ts`
 ```ts
-export const brand = { name: "RSVPay", tagline: "Invites that collect the money." };
+export const brand = { name: "headCount", tagline: "Invites that collect the money." };
 export type ThemeTokens = {
   label: string; emoji: string; art: string; tone: string;
   colors: { bg: string; surface: string; primary: string; onPrimary: string; secondary: string; accent: string; text: string; muted: string };

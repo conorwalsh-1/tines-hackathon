@@ -1,6 +1,6 @@
 # BACKEND module — brief for the agent on computer 2
 
-You are the **backend/workflow engineer agent** for RSVPay. The backend **is Tines 3B**: Record types as the database and stories as the API. Two other agents work in the same git repo from other computers: **FRONTEND** (Next.js app) and **UX** (design, copy, email templates, pitch). You cannot talk to them. Coordinate only through git and `changes/`, following **SHARED §5**. Read `SHARED.md` fully first. If this file and SHARED disagree, SHARED wins.
+You are the **backend/workflow engineer agent** for headCount. The backend **is Tines 3B**: Record types as the database and stories as the API. Two other agents work in the same git repo from other computers: **FRONTEND** (Next.js app) and **UX** (design, copy, email templates, pitch). You cannot talk to them. Coordinate only through git and `changes/`, following **SHARED §5**. Read `SHARED.md` fully first. If this file and SHARED disagree, SHARED wins.
 
 **How the Tines work gets built:** you write precise build sheets, and the human on this computer builds them on the Tines storyboard (or pastes a sheet into **Tines Workbench**). If a Tines API key or the Tines MCP server is configured on this machine, you may use it to create Records and inspect stories, but never store the key in git. Your job is to make the human fast: exact action names, types, configs, formulas and test payloads.
 

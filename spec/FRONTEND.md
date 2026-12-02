@@ -1,6 +1,6 @@
 # FRONTEND module — brief for the agent on computer 1
 
-You are the **frontend engineer agent** for RSVPay. Two other agents work in the same git repo from other computers: **BACKEND** (Tines workflows) and **UX** (design system, flows, copy, emails, pitch). You cannot talk to them. Coordinate only through git and `changes/`, following **SHARED §5**. Read `SHARED.md` fully before doing anything. If this file and SHARED disagree, SHARED wins.
+You are the **frontend engineer agent** for headCount. Two other agents work in the same git repo from other computers: **BACKEND** (Tines workflows) and **UX** (design system, flows, copy, emails, pitch). You cannot talk to them. Coordinate only through git and `changes/`, following **SHARED §5**. Read `SHARED.md` fully before doing anything. If this file and SHARED disagree, SHARED wins.
 
 ## Your paths (and only these)
 `src/app/**` (incl. `src/app/api/**`), `src/components/**`, `src/lib/**`, `src/mocks/**`, `package.json`, configs, and the **one-time** creation of `contracts/` and `src/design/` v0 files. After scaffold, `src/design/**` and `public/art/**` belong to UX: import them, never edit them.

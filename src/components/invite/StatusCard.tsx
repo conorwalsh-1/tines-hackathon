@@ -1,4 +1,5 @@
 "use client";
+import { Check } from "lucide-react";
 import type { InviteView } from "@/contracts/types";
 import { themeCopy } from "@/design/copy";
 import { day, money } from "@/lib/format";
@@ -20,6 +21,7 @@ export function StatusCard({ view, onPay, onCash, onYes, onChange, onCalendar, a
   const payer = g.paid_by_guest_id && g.paid_by_guest_id !== g.guest_id ? group.find((m) => m.guest_id === g.paid_by_guest_id)?.name.split(" ")[0] : null;
 
   let icon = "✓", title = copy.statusGoing, line2: string | null = null, next = copy.nextLine.going;
+  let pill: { paid: boolean; text: string } | null = null;
   let primary: { label: string; onClick: () => void } | null = null;
   let secondary: { label: string; onClick: () => void } | null = { label: "📅 Add to calendar", onClick: onCalendar };
 
@@ -34,18 +36,18 @@ export function StatusCard({ view, onPay, onCash, onYes, onChange, onCalendar, a
     title = copy.statusNo;
     secondary = null;
     if (g.payment_status === "refund_due") {
-      line2 = `Refund due · ${due}`;
+      pill = { paid: false, text: `Refund due · ${due}` };
       next = `${org} will sort out your refund.`;
     } else next = copy.confirmLine.no(org);
-  } else if (g.payment_status === "paid_online") line2 = payer ? `Paid by ${payer} ✓` : copy.paidBadge;
-  else if (g.payment_status === "paid_cash") line2 = "Paid in cash ✓";
+  } else if (g.payment_status === "paid_online") pill = { paid: true, text: payer ? `Paid by ${payer}` : copy.paidBadge.replace(/\s*✓\s*/g, " ").trim() || "Paid" };
+  else if (g.payment_status === "paid_cash") pill = { paid: true, text: "Paid in cash" };
   else if (g.payment_status === "not_required") line2 = "Free event";
   else if (g.payment_method === "cash") {
-    line2 = `💶 Paying cash · ${due}`;
+    pill = { paid: false, text: "Paying cash" };
     next = copy.cashLine(due, org);
     secondary = { label: "Pay online instead", onClick: onPay };
   } else {
-    line2 = `⏳ ${due} to go`;
+    pill = { paid: false, text: "Not paid yet" };
     next = copy.owesLine(due, org);
     primary = { label: copy.payButton(due), onClick: onPay };
     secondary = { label: copy.cashButton, onClick: onCash };
@@ -58,7 +60,17 @@ export function StatusCard({ view, onPay, onCash, onYes, onChange, onCalendar, a
         <span aria-hidden>{icon} </span>
         {title}
       </h2>
-      {line2 && <p className="mt-1 font-medium">{line2}</p>}
+      {pill && (
+        <p className="mt-2">
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold ${pill.paid ? "bg-[var(--t-primary)] text-[var(--t-on-primary)]" : "bg-black/5"} ${animate ? "motion-safe:animate-[pop-bounce_400ms_ease-out]" : ""}`}
+          >
+            {pill.paid && <Check size={16} strokeWidth={2.5} aria-hidden />}
+            {pill.text}
+          </span>
+        </p>
+      )}
+      {line2 && <p className="mt-2 font-medium">{line2}</p>}
       <p className="t-muted mt-2 text-sm">{next}</p>
       <div className="mt-4 flex flex-col gap-2">
         {primary && (

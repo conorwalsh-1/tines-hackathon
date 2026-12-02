@@ -5,7 +5,8 @@ import { brand } from "@/design/tokens";
 import { orgApi } from "@/lib/api";
 import { useDemoLogin } from "@/lib/useDemoLogin";
 import { useToast } from "@/components/ui/Toast";
-import { btnPrimary, btnSecondary, inputCls, Label } from "@/components/org/ui";
+import { Mail } from "lucide-react";
+import { btnPrimary, btnSecondary, card, h1Cls, inputCls, Label, Spinner } from "@/components/org/ui";
 
 export default function Login() {
   const demo = useDemoLogin();
@@ -26,35 +27,46 @@ export default function Login() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-5 py-10 text-[#111827]">
-      <Link href="/" className="font-bold">
+    <main className="flex min-h-dvh flex-col items-center px-5 py-10 text-ink sm:justify-center">
+      <Link href="/" className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight">
         {brand.name}
       </Link>
-      <h1 className="mt-8 text-2xl font-bold">Log in</h1>
-      {sent ? (
-        <div className="mt-4 space-y-3">
-          <p>
-            Check your email. We sent a link to <strong>{sent}</strong>. It works for 15 minutes.
-          </p>
-          <button className="font-semibold underline" onClick={() => setSent(null)}>
-            Use a different email
-          </button>
+      <div className={`${card} mt-8 w-full max-w-sm p-6`}>
+        {sent ? (
+          <div className="flex flex-col items-center text-center motion-safe:animate-[rise_250ms_ease-out]" aria-live="polite">
+            <span className="grid size-12 place-items-center rounded-full bg-ok-bg text-ok" aria-hidden>
+              <Mail size={22} />
+            </span>
+            <h1 className={`${h1Cls} mt-4`}>Check your email</h1>
+            <p className="mt-2 text-sm text-muted-strong">
+              We sent a login link to <strong className="font-semibold text-ink">{sent}</strong>. It works for 15 minutes.
+            </p>
+            <button className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-muted-strong underline-offset-4 hover:text-ink hover:underline" onClick={() => setSent(null)}>
+              Use a different email
+            </button>
+          </div>
+        ) : (
+          <>
+            <h1 className={h1Cls}>Log in</h1>
+            <p className="mt-1 text-sm text-muted">We&apos;ll email you a one-time link. No password needed.</p>
+            <form onSubmit={send} className="mt-6 space-y-4" noValidate>
+              <Label text="Email">
+                <input type="email" autoComplete="email" placeholder="you@example.com" className={inputCls} value={email} onChange={(e) => { setEmail(e.target.value); setErr(null); }} aria-invalid={!!err} aria-describedby={err ? "email-err" : undefined} />
+              </Label>
+              {err && <p id="email-err" className="-mt-2 text-sm font-medium text-danger">{err}</p>}
+              <button className={`${btnPrimary} w-full`} disabled={busy}>
+                {busy ? <><Spinner />Sending…</> : "Send me a login link"}
+              </button>
+            </form>
+          </>
+        )}
+        <div className="my-6 flex items-center gap-3 text-xs text-muted" aria-hidden>
+          <span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" />
         </div>
-      ) : (
-        <form onSubmit={send} className="mt-4 space-y-3" noValidate>
-          <Label text="Your email">
-            <input type="email" autoComplete="email" className={inputCls} value={email} onChange={(e) => { setEmail(e.target.value); setErr(null); }} aria-invalid={!!err} aria-describedby={err ? "email-err" : undefined} />
-          </Label>
-          {err && <p id="email-err" className="text-sm font-medium text-[#B91C1C]">{err}</p>}
-          <button className={`${btnPrimary} w-full`} disabled={busy}>
-            {busy ? "Sending…" : "Send me a login link"}
-          </button>
-        </form>
-      )}
-      <div className="my-6 border-t border-[#E5E7EB]" />
-      <button className={`${btnSecondary} w-full`} onClick={demo.go} disabled={demo.busy}>
-        Try the demo
-      </button>
+        <button className={`${btnSecondary} w-full`} onClick={demo.go} disabled={demo.busy}>
+          {demo.busy ? <><Spinner />Opening the demo…</> : "Try the demo"}
+        </button>
+      </div>
     </main>
   );
 }

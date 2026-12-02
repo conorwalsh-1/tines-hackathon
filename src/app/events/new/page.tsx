@@ -4,8 +4,8 @@ import { EventWizard } from "@/components/org/EventWizard";
 
 export default function NewEvent() {
   return (
-    <div className="min-h-dvh text-[#111827]">
-      <OrgHeader back={{ href: "/dashboard", label: "Events" }} />
+    <div className="min-h-dvh text-ink">
+      <OrgHeader wide back={{ href: "/dashboard", label: "Events" }} />
       <EventWizard />
     </div>
   );

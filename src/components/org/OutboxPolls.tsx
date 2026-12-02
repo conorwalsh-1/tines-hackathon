@@ -6,12 +6,16 @@ import { orgApi } from "@/lib/api";
 import { day, time } from "@/lib/format";
 import { useToast } from "@/components/ui/Toast";
 import { Sheet } from "@/components/ui/Sheet";
-import { btnPrimary, btnSecondary, card, CHANNEL_LABEL, ConfirmSheet, Empty, ErrorCard, inputCls, Label, SkeletonRows } from "./ui";
+import { CalendarDays, Check, CircleX, Inbox, MapPin, Plus, Undo2, Vote } from "lucide-react";
+import { btnPrimary, btnSecondary, card, CHANNEL_LABEL, ChannelIcon, ConfirmSheet, Empty, ErrorCard, inputCls, Label, Pill, SkeletonRows } from "./ui";
 
 const TYPE_LABEL: Record<Message["type"], string> = {
   invite: "Invite", rsvp_confirm: "RSVP confirmation", payment_receipt: "Receipt", rsvp_nudge: "RSVP nudge", payment_nudge: "Payment nudge", event_reminder: "Reminder",
   event_update: "Event update", poll_open: "Poll", poll_result: "Poll result", chase: "Chase", organiser_digest: "Digest", magic_link: "Login link",
 };
+
+const segCls = (on: boolean) =>
+  `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary ${on ? "bg-white text-ink shadow-card" : "text-muted-strong hover:text-ink"}`;
 
 export function OutboxTab({ eventId, refreshKey }: { eventId: string; refreshKey: number }) {
   const [msgs, setMsgs] = useState<Message[] | null>(null);
@@ -31,45 +35,58 @@ export function OutboxTab({ eventId, refreshKey }: { eventId: string; refreshKey
 
   if (err && !msgs) return <ErrorCard text="Couldn't load the outbox." retry={load} />;
   if (!msgs) return <SkeletonRows />;
-  if (!msgs.length) return <Empty>Nothing sent yet.</Empty>;
+  if (!msgs.length) return <Empty icon={Inbox}>Nothing sent yet. Invites, reminders and receipts will show up here.</Empty>;
   return (
     <ul className="space-y-3">
       {msgs.map((m) => {
         const meta = (
-          <p className="text-xs text-[#6B7280]">
-            {TYPE_LABEL[m.type]} · to {m.guest_name ?? m.guest_id} · {day(m.created_at)} {time(m.created_at)}
+          <p className="mt-2 text-xs text-muted">
+            {TYPE_LABEL[m.type]} · to {m.guest_name ?? m.guest_id} · <span className="tabular-nums">{day(m.created_at)} {time(m.created_at)}</span>
           </p>
         );
-        const fallback = m.fallback_of && <p className="text-xs font-medium text-[#B45309]">↩ Sent by email instead</p>;
+        const fallback = m.fallback_of && (
+          <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-warn">
+            <Undo2 size={12} strokeWidth={2.25} aria-hidden />
+            Sent by email instead
+          </p>
+        );
         if (m.channel === "email")
           return (
-            <li key={m.message_id} className={`${card} p-4`}>
-              <div className="flex items-start justify-between gap-2">
-                <p className="font-medium">
-                  <span aria-hidden>✉ </span>
-                  {m.subject ?? TYPE_LABEL[m.type]}
-                </p>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${m.status === "failed" ? "bg-[#FEF2F2] text-[#B91C1C]" : m.status === "simulated" ? "bg-[#FFFBEB] text-[#92400E]" : "bg-[#F0FDF4] text-[#15803D]"}`}>
-                  {m.status === "failed" ? "✕ Failed" : m.status === "simulated" ? "Simulated" : "✓ Sent"}
-                </span>
+            <li key={m.message_id} className={`${card} flex gap-3 p-4`}>
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-subtle" title={CHANNEL_LABEL.email}>
+                <ChannelIcon channel="email" />
+                <span className="sr-only">{CHANNEL_LABEL.email}</span>
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="min-w-0 truncate font-medium text-ink">{m.subject ?? TYPE_LABEL[m.type]}</p>
+                  {m.status === "failed" ? (
+                    <Pill tone="danger"><CircleX size={12} strokeWidth={2.25} aria-hidden />Failed</Pill>
+                  ) : m.status === "simulated" ? (
+                    <Pill tone="warn">Simulated</Pill>
+                  ) : (
+                    <Pill tone="ok"><Check size={12} strokeWidth={2.5} aria-hidden />Sent</Pill>
+                  )}
+                </div>
+                <p className="mt-1 line-clamp-2 text-sm whitespace-pre-line text-ink-2">{m.body}</p>
+                {meta}
+                {fallback}
               </div>
-              <p className="mt-1 line-clamp-2 text-sm whitespace-pre-line text-[#374151]">{m.body}</p>
-              {meta}
-              {fallback}
             </li>
           );
         const b = appUi.bubbles[m.channel];
         return (
           <li key={m.message_id} className={`${card} p-4`}>
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium">
-                <span aria-hidden>{m.channel === "whatsapp" ? "🟢" : "💬"} </span>
-                {CHANNEL_LABEL[m.channel]} · {m.guest_name}
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-ink">
+                <ChannelIcon channel={m.channel} />
+                <span className="truncate">{CHANNEL_LABEL[m.channel]} · {m.guest_name}</span>
               </p>
-              <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 text-xs font-semibold text-[#92400E]">Simulated</span>
+              <Pill tone="warn">Simulated</Pill>
             </div>
-            <div className="mx-auto mt-2 max-w-xs rounded-[28px] border-4 border-[#111827] bg-[#F9FAFB] p-3">
-              <p className="max-w-[85%] rounded-2xl rounded-bl-sm px-3 py-2 text-sm whitespace-pre-line" style={{ background: b.bg, color: b.text }}>
+            <div className="mx-auto mt-3 max-w-xs rounded-[28px] border-[6px] border-ink bg-canvas px-3 pt-4 pb-5">
+              <div className="mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-line-strong" aria-hidden />
+              <p className="max-w-[85%] rounded-2xl rounded-bl-sm px-3 py-2 text-sm whitespace-pre-line shadow-card" style={{ background: b.bg, color: b.text }}>
                 {m.body}
               </p>
             </div>
@@ -108,32 +125,51 @@ export function PollsTab({ eventId, polls, suggestions, onChanged }: { eventId: 
 
   return (
     <div className="space-y-3">
-      <button className={`${btnPrimary} w-full`} onClick={() => setCreating(true)}>+ New poll</button>
-      {!polls.length && <Empty>No polls. Let guests vote on the date or the venue.</Empty>}
+      <button className={`${btnPrimary} w-full`} onClick={() => setCreating(true)}>
+        <Vote size={18} strokeWidth={2} aria-hidden />
+        New poll
+      </button>
+      {!polls.length && <Empty icon={Vote}>No polls. Let guests vote on the date or the venue.</Empty>}
       {polls.map((p) => {
         const max = Math.max(1, ...Object.values(p.counts));
+        const total = Object.values(p.counts).reduce((a, n) => a + n, 0);
         const winner = p.options.find((o) => o.option_id === p.winner_option_id);
         return (
           <section key={p.poll_id} className={`${card} p-4`}>
-            <h3 className="font-semibold">{p.question}</h3>
-            <p className="text-sm text-[#6B7280]">{p.status === "open" ? `Open${p.closes_at ? ` · closes ${day(p.closes_at)}` : ""}` : `Closed · ${winner?.label ?? "—"} won`}</p>
-            <ul className="mt-3 space-y-2">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="font-semibold text-ink">{p.question}</h3>
+              {p.status === "open" ? <Pill tone="ok">Open</Pill> : <Pill>Closed</Pill>}
+            </div>
+            <p className="mt-0.5 text-sm text-muted">
+              <span className="tabular-nums">{total}</span> vote{total === 1 ? "" : "s"}
+              {p.status === "open" ? (p.closes_at ? ` · closes ${day(p.closes_at)}` : "") : ` · ${winner?.label ?? "—"} won`}
+            </p>
+            <ul className="mt-4 space-y-3">
               {p.options.map((o) => {
                 const n = p.counts[o.option_id] ?? 0;
+                const won = o.option_id === p.winner_option_id;
                 return (
                   <li key={o.option_id}>
-                    <div className="flex justify-between text-sm">
-                      <span>{o.option_id === p.winner_option_id && "✓ "}{o.label}</span>
-                      <span className="tabular-nums">{n}</span>
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                      <span className={`inline-flex min-w-0 items-center gap-1.5 ${won ? "font-semibold text-ink" : "text-ink-2"}`}>
+                        {won && (
+                          <>
+                            <Check size={14} strokeWidth={2.5} className="shrink-0 text-ok" aria-hidden />
+                            <span className="sr-only">Winner:</span>
+                          </>
+                        )}
+                        <span className="truncate">{o.label}</span>
+                      </span>
+                      <span className={`tabular-nums ${won ? "font-semibold text-ink" : "text-muted"}`}>{n}</span>
                     </div>
-                    <div className="mt-1 h-2 rounded-full bg-[#F3F4F6]">
-                      <div className="h-2 rounded-full bg-[#1F2937]" style={{ width: `${(n / max) * 100}%` }} />
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-subtle" aria-hidden>
+                      <div className={`h-2 rounded-full transition-[width] duration-500 ease-out ${won || p.status === "open" ? "bg-primary" : "bg-line-strong"}`} style={{ width: `${(n / max) * 100}%` }} />
                     </div>
                   </li>
                 );
               })}
             </ul>
-            {p.status === "open" && <button className={`${btnSecondary} mt-3 w-full`} onClick={() => setClosing(p)}>Close poll</button>}
+            {p.status === "open" && <button className={`${btnSecondary} mt-4 w-full`} onClick={() => setClosing(p)}>Close poll</button>}
           </section>
         );
       })}
@@ -147,9 +183,9 @@ export function PollsTab({ eventId, polls, suggestions, onChanged }: { eventId: 
         confirm="Close poll"
         onConfirm={() => closing && close(closing)}
       />
-      <Sheet open={!!tie} onClose={() => setTie(null)} labelledBy="tie-h" className="bg-white text-[#111827]">
-        <h2 id="tie-h" className="text-xl font-semibold">It&apos;s a tie</h2>
-        <p className="mt-1 text-[#374151]">Pick the winner:</p>
+      <Sheet open={!!tie} onClose={() => setTie(null)} labelledBy="tie-h" className="bg-white text-ink">
+        <h2 id="tie-h" className="text-xl font-semibold tracking-tight text-ink">It&apos;s a tie</h2>
+        <p className="mt-1 text-ink-2">Pick the winner:</p>
         <div className="mt-4 flex flex-col gap-2">
           {tie?.poll.options.filter((o) => tie.ids.includes(o.option_id)).map((o) => (
             <button key={o.option_id} className={btnPrimary} disabled={busy} onClick={() => close(tie.poll, o.option_id)}>{o.label}</button>
@@ -190,11 +226,14 @@ function NewPollSheet({ open, onClose, eventId, suggestions, onDone }: { open: b
   }
 
   return (
-    <Sheet open={open} onClose={onClose} labelledBy="np-h" className="bg-white text-[#111827]">
-      <h2 id="np-h" className="text-xl font-semibold">New poll</h2>
-      <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-[#F3F4F6] p-1">
+    <Sheet open={open} onClose={onClose} labelledBy="np-h" className="bg-white text-ink">
+      <h2 id="np-h" className="text-xl font-semibold tracking-tight text-ink">New poll</h2>
+      <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-subtle p-1">
         {(["date", "venue"] as const).map((t) => (
-          <button key={t} aria-pressed={type === t} onClick={() => setType(t)} className={`min-h-10 rounded-lg text-sm font-medium ${type === t ? "bg-white shadow-sm" : ""}`}>{t === "date" ? "Date" : "Venue"}</button>
+          <button key={t} aria-pressed={type === t} onClick={() => setType(t)} className={segCls(type === t)}>
+            {t === "date" ? <CalendarDays size={16} strokeWidth={2} aria-hidden /> : <MapPin size={16} strokeWidth={2} aria-hidden />}
+            {t === "date" ? "Date" : "Venue"}
+          </button>
         ))}
       </div>
       <div className="mt-4 space-y-3">
@@ -204,17 +243,22 @@ function NewPollSheet({ open, onClose, eventId, suggestions, onDone }: { open: b
             {dates.map((d, i) => (
               <Label key={i} text={`Option ${i + 1}`}><input type="datetime-local" className={inputCls} value={d} onChange={(e) => setDates(dates.map((x, j) => (j === i ? e.target.value : x)))} /></Label>
             ))}
-            <button className={btnSecondary} onClick={() => setDates([...dates, ""])}>+ Add option</button>
+            <button className={btnSecondary} onClick={() => setDates([...dates, ""])}>
+              <Plus size={18} strokeWidth={2} aria-hidden />
+              Add option
+            </button>
           </>
         ) : !suggestions?.length ? (
-          <Empty>Run the venue finder first, then pick venues to vote on.</Empty>
+          <Empty icon={MapPin}>Run the venue finder first, then pick venues to vote on.</Empty>
         ) : (
-          suggestions.map((s) => (
-            <label key={s.suggestion_id} className="flex min-h-11 items-center gap-3">
-              <input type="checkbox" className="h-5 w-5 accent-[#1F2937]" checked={venues.includes(s.suggestion_id)} onChange={(e) => setVenues(e.target.checked ? [...venues, s.suggestion_id] : venues.filter((v) => v !== s.suggestion_id))} />
-              {s.name}
-            </label>
-          ))
+          <div className="divide-y divide-line-soft rounded-control ring-1 ring-line">
+            {suggestions.map((s) => (
+              <label key={s.suggestion_id} className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-subtle">
+                <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={venues.includes(s.suggestion_id)} onChange={(e) => setVenues(e.target.checked ? [...venues, s.suggestion_id] : venues.filter((v) => v !== s.suggestion_id))} />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{s.name}</span>
+              </label>
+            ))}
+          </div>
         )}
         <button className={`${btnPrimary} w-full`} onClick={create} disabled={busy}>{busy ? "Creating…" : "Create poll"}</button>
       </div>

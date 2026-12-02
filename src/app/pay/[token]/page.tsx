@@ -3,12 +3,22 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useParams } from "@/lib/params";
 import { Suspense, useEffect, useState } from "react";
+import { ArrowLeft, Check, CreditCard, Lock } from "lucide-react";
 import type { GuestActions, InviteView, StripeCheckoutCompleted } from "@/contracts/types";
-import { brand, themes } from "@/design/tokens";
+import { themes } from "@/design/tokens";
 import { guestApi } from "@/lib/api";
 import { moneyExact } from "@/lib/format";
+import { Spinner, card as cardCls } from "@/components/org/ui";
 
 type Session = GuestActions["start_payment"]["out"];
+
+const firstNames = (names: string[]) => {
+  const f = names.map((n) => n.split(" ")[0]);
+  return f.length > 1 ? `${f.slice(0, -1).join(", ")} and ${f.at(-1)}` : (f[0] ?? "");
+};
+
+const field =
+  "min-h-12 w-full border border-line-strong bg-white px-3 text-[16px] text-ink outline-none transition-[border-color,box-shadow] duration-150 focus-visible:relative focus-visible:z-10 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:bg-subtle";
 
 export default function PayPage() {
   return (
@@ -26,6 +36,7 @@ function Checkout() {
   const [session, setSession] = useState<Session | null>(null);
   const [loadErr, setLoadErr] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [expired, setExpired] = useState(!sid);
   const [card, setCard] = useState({ email: "", number: "4242 4242 4242 4242", exp: "12 / 34", cvc: "123", name: "" });
@@ -46,13 +57,20 @@ function Checkout() {
   }, [token, sid]);
 
   const goSuccess = (already = false) => {
-    const q = new URLSearchParams({ a: String(session!.amount_cents), n: session!.covers.map((c) => c.name.split(" ")[0]).join(","), ...(already ? { already: "1" } : {}) });
+    const l4 = card.number.replace(/\D/g, "").slice(-4);
+    const q = new URLSearchParams({
+      a: String(session!.amount_cents),
+      n: session!.covers.map((c) => c.name.split(" ")[0]).join(","),
+      ...(l4.length === 4 ? { l4 } : {}),
+      ...(view ? { t: view.event.theme } : {}),
+      ...(already ? { already: "1" } : {}),
+    });
     router.push(`/pay/${token}/success?${q}`);
   };
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!session) return;
+    if (!session || busy || done) return;
     setBusy(true);
     setErr(null);
     const event: StripeCheckoutCompleted = {
@@ -60,62 +78,109 @@ function Checkout() {
       data: { object: { id: sid, client_reference_id: token, amount_total: session.amount_cents, currency: "eur", metadata: { covered_guest_ids: session.covers.map((c) => c.guest_id).join(",") } } },
     };
     const [r] = await Promise.all([guestApi("complete_payment", { token, payment_session_id: sid, event }), new Promise((res) => setTimeout(res, 600))]);
-    if (r.ok) return goSuccess();
+    if (r.ok) {
+      // Brief "Paid" confirmation on the button before moving on.
+      setBusy(false);
+      setDone(true);
+      setTimeout(() => goSuccess(), 500);
+      return;
+    }
     if (r.status === 409) return goSuccess(true);
     setBusy(false);
     if (r.status === 404) setExpired(true);
     else setErr("Payment didn't go through. Try again.");
   }
 
-  const bar = view ? themes[view.event.theme]?.colors.primary : "#1F2937";
+  const t = view ? (themes[view.event.theme] ?? themes.christmas) : null;
+  const locked = busy || done;
 
   return (
-    <div className="min-h-dvh bg-[#F7F7F8] text-gray-900">
-      <div className="h-1" style={{ background: bar }} />
-      <div className="bg-[#B45309] py-1.5 text-center text-xs font-bold tracking-widest text-white uppercase">Test mode</div>
-      <main className="mx-auto max-w-md p-5">
-        <Link href={`/i/${token}`} className="inline-flex min-h-11 items-center text-sm font-medium text-gray-600">
-          ← Back to invite
+    <div className="min-h-dvh bg-canvas text-ink">
+      <div className="bg-warn py-1 text-center text-[11px] font-bold tracking-[0.2em] text-white uppercase">Test mode</div>
+      <main className="mx-auto max-w-md px-5 pt-3 pb-10">
+        <Link href={`/i/${token}`} className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 text-sm font-medium text-muted-strong transition-colors hover:text-ink">
+          <ArrowLeft size={16} aria-hidden /> Back to invite
         </Link>
         {loadErr ? (
           <Msg title={loadErr === 404 ? "This payment link doesn't work." : "We couldn't load this payment."} token={token} retry={loadErr !== 404} />
         ) : expired ? (
           <Msg title="This payment link has expired." token={token} />
-        ) : !view || !session ? (
+        ) : !view || !session || !t ? (
           <div className="mt-4 space-y-3" aria-busy="true">
-            <div className="skeleton h-5 w-24" />
-            <div className="skeleton h-7 w-2/3" />
-            <div className="skeleton h-10 w-32" />
-            <div className="skeleton h-64 w-full" />
+            <div className="skeleton h-4 w-40" />
+            <div className="skeleton h-10 w-36" />
+            <div className="skeleton h-4 w-28" />
+            <div className="skeleton mt-6 h-80 w-full" />
           </div>
         ) : (
           <>
-            <p className="mt-2 text-sm font-semibold text-gray-500">{brand.name}</p>
-            <h1 className="text-lg font-semibold">{view.event.title}</h1>
-            <p className="mt-1 text-[32px] font-bold tabular-nums">{moneyExact(session.amount_cents)}</p>
-            <p className="text-sm text-gray-600">Covers: {session.covers.map((c) => c.name).join(", ")}</p>
+            <header className="mt-3 motion-safe:animate-[fade_200ms_ease-out_both]">
+              <p className="flex items-center gap-2 text-sm font-medium text-muted-strong">
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: t.colors.primary }} aria-hidden />
+                <span className="truncate">{view.event.title}</span>
+              </p>
+              <h1 className="mt-1 text-[2.25rem] leading-tight font-semibold tracking-tight tabular-nums">
+                <span className="sr-only">Pay </span>
+                {moneyExact(session.amount_cents)}
+              </h1>
+              <p className="text-sm text-muted">For {firstNames(session.covers.map((c) => c.name))}</p>
+            </header>
 
-            <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-              <Input label="Email" type="email" autoComplete="email" value={card.email} onChange={(v) => setCard({ ...card, email: v })} disabled={busy} />
-              <fieldset disabled={busy}>
-                <legend className="mb-1 text-sm font-medium">Card information</legend>
-                <input aria-label="Card number" autoComplete="cc-number" inputMode="numeric" className="min-h-12 w-full rounded-t-lg border border-gray-300 px-3 tabular-nums" value={card.number} onChange={(e) => setCard({ ...card, number: e.target.value })} />
+            <form onSubmit={submit} className={`${cardCls} mt-6 space-y-4 p-5`}>
+              <Input label="Email" type="email" autoComplete="email" value={card.email} onChange={(v) => setCard({ ...card, email: v })} disabled={locked} />
+              <fieldset disabled={locked}>
+                <legend className="mb-1.5 text-sm font-medium text-ink-2">Card information</legend>
+                <div className="relative">
+                  <CreditCard size={18} className="pointer-events-none absolute top-1/2 left-3 z-20 -translate-y-1/2 text-muted" aria-hidden />
+                  <input
+                    aria-label="Card number"
+                    autoComplete="cc-number"
+                    inputMode="numeric"
+                    className={`${field} rounded-t-lg pr-16 pl-10 tabular-nums`}
+                    value={card.number}
+                    onChange={(e) => setCard({ ...card, number: e.target.value })}
+                  />
+                  <span className="pointer-events-none absolute top-1/2 right-3 z-20 -translate-y-1/2 rounded border border-line px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-muted-strong italic" aria-hidden>
+                    VISA
+                  </span>
+                </div>
                 <div className="grid grid-cols-2">
-                  <input aria-label="Expiry" autoComplete="cc-exp" className="min-h-12 rounded-bl-lg border border-t-0 border-gray-300 px-3" value={card.exp} onChange={(e) => setCard({ ...card, exp: e.target.value })} />
-                  <input aria-label="CVC" autoComplete="cc-csc" inputMode="numeric" className="min-h-12 rounded-br-lg border border-t-0 border-l-0 border-gray-300 px-3" value={card.cvc} onChange={(e) => setCard({ ...card, cvc: e.target.value })} />
+                  <input aria-label="Expiry (MM / YY)" autoComplete="cc-exp" placeholder="MM / YY" className={`${field} -mt-px rounded-bl-lg tabular-nums`} value={card.exp} onChange={(e) => setCard({ ...card, exp: e.target.value })} />
+                  <input aria-label="CVC" autoComplete="cc-csc" inputMode="numeric" placeholder="CVC" className={`${field} -mt-px -ml-px rounded-br-lg tabular-nums`} value={card.cvc} onChange={(e) => setCard({ ...card, cvc: e.target.value })} />
                 </div>
               </fieldset>
-              <Input label="Name on card" autoComplete="cc-name" value={card.name} onChange={(v) => setCard({ ...card, name: v })} disabled={busy} />
+              <Input label="Name on card" autoComplete="cc-name" value={card.name} onChange={(v) => setCard({ ...card, name: v })} disabled={locked} />
               {err && (
-                <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700">
+                <p role="alert" className="rounded-lg bg-danger-bg p-3 text-sm font-medium text-danger">
                   {err}
                 </p>
               )}
-              <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1F2937] font-semibold text-white disabled:opacity-70" disabled={busy}>
-                {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />}
-                {busy ? "Processing…" : `Pay ${moneyExact(session.amount_cents)}`}
+              <button
+                className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-lg font-semibold transition-[transform,background-color,filter] duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-default ${done ? "bg-ok text-white" : ""}`}
+                style={done ? undefined : { background: t.colors.primary, color: t.colors.onPrimary }}
+                disabled={locked}
+                aria-busy={busy}
+              >
+                {done ? (
+                  <>
+                    <Check size={20} strokeWidth={3} className="motion-safe:animate-[pop-bounce_350ms_cubic-bezier(.34,1.56,.64,1)_both]" aria-hidden />
+                    Paid
+                  </>
+                ) : busy ? (
+                  <>
+                    <Spinner />
+                    Processing…
+                  </>
+                ) : (
+                  `Pay ${moneyExact(session.amount_cents)}`
+                )}
               </button>
-              <p className="text-center text-xs text-gray-500">🔒 Test payment. No real money moves.</p>
+              <p className="sr-only" aria-live="polite">
+                {done ? "Payment complete" : busy ? "Processing payment" : ""}
+              </p>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-muted">
+                <Lock size={12} aria-hidden /> Test payment · no real money moves
+              </p>
             </form>
           </>
         )}
@@ -127,8 +192,8 @@ function Checkout() {
 function Input({ label, value, onChange, ...rest }: { label: string; value: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium">{label}</span>
-      <input className="min-h-12 w-full rounded-lg border border-gray-300 px-3" value={value} onChange={(e) => onChange(e.target.value)} {...rest} />
+      <span className="mb-1.5 block text-sm font-medium text-ink-2">{label}</span>
+      <input className={`${field} rounded-lg`} value={value} onChange={(e) => onChange(e.target.value)} {...rest} />
     </label>
   );
 }
@@ -139,11 +204,11 @@ function Msg({ title, token, retry }: { title: string; token: string; retry?: bo
       <h1 className="text-xl font-semibold">{title}</h1>
       <div className="mt-4 flex justify-center gap-3">
         {retry && (
-          <button className="min-h-12 rounded-xl border border-gray-300 px-5 font-semibold" onClick={() => location.reload()}>
+          <button className="min-h-12 rounded-lg bg-white px-5 font-semibold ring-1 ring-line-strong active:scale-[0.98]" onClick={() => location.reload()}>
             Try again
           </button>
         )}
-        <Link href={`/i/${token}`} className="inline-flex min-h-12 items-center rounded-xl bg-[#1F2937] px-5 font-semibold text-white">
+        <Link href={`/i/${token}`} className="inline-flex min-h-12 items-center rounded-lg bg-primary px-5 font-semibold text-white active:scale-[0.98]">
           Back to invite
         </Link>
       </div>

@@ -1,14 +1,29 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ArrowRight, CalendarDays, Send, Wallet } from "lucide-react";
 import { brand, themes } from "@/design/tokens";
 import { themeCopy } from "@/design/copy";
 import { useDemoLogin } from "@/lib/useDemoLogin";
-import { btnPrimary } from "@/components/org/ui";
+import { btnPrimary, overline, Pill, Spinner } from "@/components/org/ui";
+import { PhonePreview, type Form } from "@/components/org/EventWizard";
 import { themeVars, ThemeArt } from "@/components/invite/theme";
 import type { Theme } from "@/contracts/types";
 
 const THEMES = Object.keys(themes) as Theme[];
+
+const SAMPLE_TITLE: Record<Theme, string> = { christmas: "Team Christmas Party", black_tie: "Winter Gala", wedding: "Aoife & Cian's Wedding", birthday: "Niamh's 30th" };
+const sample = (theme: Theme): Form => ({
+  title: SAMPLE_TITLE[theme], date: "2026-12-19", start: "19:30", end: "23:30", venue_name: "The Locke Bar", venue_address: "3 George's Quay, Limerick", area: "Limerick",
+  price: "25", deadline: "2026-12-13", description: "Dinner, drinks and a few terrible cracker jokes. €25 covers food and the first round.", capacity: "",
+  show_guest_list: true, theme, questions: [],
+});
+
+const STEPS = [
+  { icon: CalendarDays, title: "Create", text: "Pick a theme, set a price." },
+  { icon: Send, title: "Share", text: "Everyone gets their own link." },
+  { icon: Wallet, title: "Get paid", text: "See who's in and who's paid." },
+];
 
 export default function Landing() {
   const demo = useDemoLogin();
@@ -19,35 +34,69 @@ export default function Landing() {
     const t = setInterval(() => setI((x) => (x + 1) % THEMES.length), 4000);
     return () => clearInterval(t);
   }, [paused]);
+  const form = sample(THEMES[i]);
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-10 text-[#111827]">
-      <p className="text-lg font-bold tracking-tight">{brand.name}</p>
-      <h1 className="mt-8 text-4xl leading-tight font-bold sm:text-5xl">{brand.tagline}</h1>
-      <p className="mt-3 text-lg text-[#4B5563]">RSVPs, payments and reminders in one link.</p>
-      <p className="mt-1 text-[#4B5563]">No more chasing 30 people on WhatsApp.</p>
-      <div className="mt-6 flex flex-wrap items-center gap-4">
-        <button className={`${btnPrimary} min-h-12 px-6 text-lg`} onClick={demo.go} disabled={demo.busy}>
-          {demo.busy ? "Opening the demo…" : "Try the demo"}
-        </button>
-        <Link href="/login" className="min-h-11 py-3 font-semibold underline underline-offset-4">
-          Log in with email
-        </Link>
-      </div>
+    <main className="mx-auto max-w-5xl overflow-x-clip px-5 pt-8 pb-12 text-ink lg:pt-12">
+      <p className="text-lg font-semibold tracking-tight">{brand.name}</p>
 
-      <section className="mt-10" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-label="Invite themes">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className="mt-10 lg:mt-14 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-12">
+        <div>
+          <h1 className="text-5xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance lg:text-6xl">{brand.tagline}</h1>
+          <p className="mt-5 max-w-md text-lg text-muted-strong">
+            {brand.sub} No more chasing 30 people on WhatsApp.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button className={`${btnPrimary} min-h-12 px-6 text-base`} onClick={demo.go} disabled={demo.busy}>
+              {demo.busy ? (
+                <>
+                  <Spinner />
+                  Opening the demo…
+                </>
+              ) : (
+                <>
+                  Try the live demo
+                  <ArrowRight size={18} aria-hidden />
+                </>
+              )}
+            </button>
+            <Link href="/login" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-strong transition-colors hover:text-ink">
+              Log in
+            </Link>
+          </div>
+        </div>
+
+        <div className="relative mx-auto mt-12 w-fit lg:mt-0">
+          <div className="rotate-[-3deg]">
+            <div className="lg:hidden">
+              <PhonePreview f={form} scale={0.78} />
+            </div>
+            <div className="hidden lg:block">
+              <PhonePreview f={form} />
+            </div>
+          </div>
+          <div className="absolute bottom-12 -left-6 rounded-card bg-white p-4 shadow-pop ring-1 ring-black/5 motion-safe:animate-[rise_400ms_ease-out_400ms_both]" aria-hidden>
+            <p className="text-xs font-medium text-muted">Collected</p>
+            <p className="mt-0.5 text-3xl font-semibold tracking-tight tabular-nums">€125</p>
+            <Pill tone="ok" className="mt-2">+€25 just now</Pill>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-20" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-label="Invite themes">
+        <p className={overline}>Pick a vibe</p>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {THEMES.map((t, n) => (
             <button
               key={t}
               onClick={() => setI(n)}
               style={themeVars(t)}
-              className={`themed overflow-hidden rounded-2xl border-2 text-left transition ${n === i ? "border-[#1F2937] shadow-lg motion-safe:scale-[1.02]" : "border-transparent"}`}
+              className={`themed min-w-0 overflow-hidden rounded-2xl text-left transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-pop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${n === i ? "shadow-pop ring-2 ring-primary ring-offset-2" : "ring-1 ring-black/10"}`}
               aria-pressed={n === i}
             >
               <ThemeArt theme={t} className="h-20" />
               <div className="p-3">
-                <p className="t-muted text-xs">{themeCopy[t].kicker.slice(0, 24)}{themeCopy[t].kicker.length > 24 ? "…" : ""}</p>
+                <p className="t-muted truncate text-xs">{themeCopy[t].kicker}</p>
                 <p className="t-heading text-lg font-bold">
                   {themes[t].emoji} {themes[t].label}
                 </p>
@@ -58,16 +107,21 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="mt-10 grid gap-3 sm:grid-cols-3">
-        {[["1", "Create", "Pick a theme, set a price."], ["2", "Share", "Everyone gets their own link."], ["3", "Get paid", "Track who's in and who's paid."]].map(([n, t, d]) => (
-          <div key={n} className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-            <p className="text-sm font-semibold text-[#6B7280]">{n}</p>
-            <p className="font-semibold">{t}</p>
-            <p className="text-sm text-[#4B5563]">{d}</p>
+      <section className="mt-16 grid gap-8 sm:grid-cols-3" aria-label="How it works">
+        {STEPS.map(({ icon: Icon, title, text }) => (
+          <div key={title} className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-subtle text-ink-2" aria-hidden>
+              <Icon size={18} />
+            </span>
+            <div>
+              <p className="font-semibold">{title}</p>
+              <p className="text-sm text-muted-strong">{text}</p>
+            </div>
           </div>
         ))}
       </section>
-      <p className="mt-8 text-sm text-[#4B5563]">Free for free events · 3% + €0.30 per paid ticket</p>
+
+      <p className="mt-16 border-t border-line pt-6 text-sm text-muted">Free for free events · 3% + €0.30 per paid ticket</p>
     </main>
   );
 }

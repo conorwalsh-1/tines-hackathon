@@ -16,6 +16,8 @@ type Props = {
   submit: (f: RsvpFields) => Promise<boolean>;
   pay: (coverIds: string[]) => Promise<void>;
   onDone: () => void;
+  /** Lets the parent keep the sheet mounted while it animates out. */
+  open?: boolean;
 };
 
 const CHANNELS: { id: Channel; icon: string; label: string }[] = [
@@ -24,7 +26,7 @@ const CHANNELS: { id: Channel; icon: string; label: string }[] = [
   { id: "whatsapp", icon: "🟢", label: "WhatsApp" },
 ];
 
-export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone }: Props) {
+export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone, open = true }: Props) {
   const { guest: g, event } = view;
   const [step, setStep] = useState<0 | 1 | 2>(startStep);
   const [plusOne, setPlusOne] = useState(g.plus_one);
@@ -36,10 +38,15 @@ export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone 
   const [consentErr, setConsentErr] = useState(false);
   const [busy, setBusy] = useState<null | "next" | "pay" | "cash">(null);
   const [cover, setCover] = useState<string[]>([]);
+  // Optional text questions start collapsed behind a "+ label" button unless already answered.
+  const [revealed, setRevealed] = useState<Set<string>>(() => new Set(Object.keys(g.answers ?? {}).filter((k) => (g.answers ?? {})[k])));
   const headRef = useRef<HTMLHeadingElement>(null);
 
   const needsPay = rsvp === "yes" && event.price_cents > 0 && g.payment_status === "unpaid";
-  const total = needsPay ? 2 : 1;
+  // No phone → email is the only channel, so the contact step has nothing to ask.
+  const askContact = !!g.phone;
+  const steps: (0 | 1 | 2)[] = [0, ...(askContact ? [1 as const] : []), ...(needsPay ? [2 as const] : [])];
+  const stepIdx = Math.max(0, steps.indexOf(step));
   useEffect(() => headRef.current?.focus(), [step]);
 
   const fields = (method?: PaymentMethod): RsvpFields => ({
@@ -48,13 +55,13 @@ export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone 
     plus_one_name: plusOne ? plusName.trim() || null : null,
     dietary: dietary.trim() || null,
     answers,
-    preferred_channel: channel,
-    channel_consent: channel === "email" ? g.channel_consent : consent,
+    preferred_channel: askContact ? channel : "email",
+    channel_consent: !askContact || channel === "email" ? g.channel_consent : consent,
     payment_method: method ?? (rsvp === "yes" && event.price_cents > 0 ? (g.payment_method === "none" ? "online" : g.payment_method) : "none"),
   });
 
   async function saveContact() {
-    if (channel !== "email" && !consent) return setConsentErr(true);
+    if (askContact && channel !== "email" && !consent) return setConsentErr(true);
     setBusy("next");
     const ok = await submit(fields());
     setBusy(null);
@@ -67,42 +74,57 @@ export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone 
   const others = view.group.filter((m) => m.guest_id !== g.guest_id && m.payment_status === "unpaid");
   const sum = myDue + others.filter((m) => cover.includes(m.guest_id)).reduce((a, m) => a + m.amount_due_cents, 0);
   const has = (c: Channel) => (c === "email" ? !!g.email : !!g.phone);
-  const dots = ["Details", "Contact", "Your ticket"];
+  const next0 = () => (askContact ? setStep(1) : saveContact());
 
   return (
-    <Sheet open onClose={onClose} labelledBy="sheet-h" className="themed">
+    <Sheet open={open} onClose={onClose} labelledBy="sheet-h" className="themed">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="flex gap-1" aria-hidden>
-            {dots.slice(0, needsPay ? 3 : 2).map((_, i) => (
-              <span key={i} className={`h-2 w-2 rounded-full ${i === step ? "bg-[var(--t-primary)]" : "bg-black/15"}`} />
-            ))}
-          </span>
-          <span className="sr-only">
-            Step {step + 1} of {total + 1}
-          </span>
+          {steps.length > 1 && (
+            <>
+              <span className="flex items-center gap-1.5" aria-hidden>
+                {steps.map((s) => (
+                  <span key={s} className={`h-2 rounded-full transition-all duration-200 ${s === step ? "w-5 bg-[var(--t-primary)]" : "w-2 bg-black/15"}`} />
+                ))}
+              </span>
+              <span className="sr-only">
+                Step {stepIdx + 1} of {steps.length}
+              </span>
+            </>
+          )}
         </div>
         {step === 0 && (
-          <button className="t-link min-h-11 px-2 text-sm font-semibold" onClick={() => setStep(1)}>
+          <button className="t-link min-h-11 px-2 text-sm font-semibold disabled:opacity-60" disabled={busy !== null} onClick={next0}>
             Skip ›
           </button>
         )}
       </div>
 
+      <div key={step} className="motion-safe:animate-[fade_150ms_ease-out]">
       {step === 0 && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            setStep(1);
+            next0();
           }}
           className="space-y-4"
         >
           <h2 id="sheet-h" ref={headRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
-            Details
+            Anything we should know?
           </h2>
-          <label className="flex min-h-11 items-center justify-between gap-4">
+          <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
             <span>Bringing a plus-one?</span>
-            <input type="checkbox" role="switch" className="h-6 w-11 accent-[var(--t-primary)]" checked={plusOne} onChange={(e) => setPlusOne(e.target.checked)} />
+            <span className="relative inline-flex shrink-0">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-checked={plusOne}
+                className="peer relative h-6 w-11 cursor-pointer appearance-none rounded-full bg-black/15 transition-colors duration-200 checked:bg-[var(--t-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--t-primary)]"
+                checked={plusOne}
+                onChange={(e) => setPlusOne(e.target.checked)}
+              />
+              <span aria-hidden className="pointer-events-none absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgba(17,24,39,.25)] transition-transform duration-200 peer-checked:translate-x-5" />
+            </span>
           </label>
           {plusOne && <Field label="Their name" value={plusName} onChange={setPlusName} autoComplete="off" />}
           <Field label="Dietary needs" hint="e.g. vegetarian, no nuts" value={dietary} onChange={setDietary} />
@@ -117,11 +139,17 @@ export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone 
                   ))}
                 </select>
               </label>
+            ) : revealed.has(q.id) ? (
+              <Field key={q.id} label={q.label} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} autoFocus={!(g.answers ?? {})[q.id]} />
             ) : (
-              <Field key={q.id} label={q.label} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
+              <button key={q.id} type="button" className="t-link -my-1 block min-h-11 text-left font-semibold" onClick={() => setRevealed(new Set(revealed).add(q.id))}>
+                + {q.label}
+              </button>
             ),
           )}
-          <button className="t-btn min-h-12 w-full font-semibold">Next</button>
+          <button className="t-btn min-h-12 w-full font-semibold disabled:opacity-60" disabled={busy !== null}>
+            {askContact ? "Next" : busy === "next" ? "Saving…" : needsPay ? "Next" : "Done"}
+          </button>
         </form>
       )}
 
@@ -237,11 +265,12 @@ export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone 
           <p className="t-muted text-center text-xs">Secure test checkout. No real money.</p>
         </div>
       )}
+      </div>
     </Sheet>
   );
 }
 
-function Field({ label, hint, value, onChange, autoComplete }: { label: string; hint?: string; value: string; onChange: (v: string) => void; autoComplete?: string }) {
+function Field({ label, hint, value, onChange, autoComplete, autoFocus }: { label: string; hint?: string; value: string; onChange: (v: string) => void; autoComplete?: string; autoFocus?: boolean }) {
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium">{label}</span>
@@ -250,6 +279,7 @@ function Field({ label, hint, value, onChange, autoComplete }: { label: string; 
         value={value}
         placeholder={hint}
         autoComplete={autoComplete}
+        autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value)}
       />
     </label>

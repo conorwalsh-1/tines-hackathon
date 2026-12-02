@@ -42,6 +42,28 @@ export function InviteClient({ token }: { token: string }) {
   const [confirmNo, setConfirmNo] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const versionRef = useRef<number | null>(null);
+  // RsvpSheet stays mounted for its exit animation: `sheet` holds the data, `sheetOpen` drives the Sheet.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetKey, setSheetKey] = useState(0);
+  const sheetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const openSheet = (s: { rsvp: "yes" | "maybe"; step: 0 | 1 | 2 }) => {
+    clearTimeout(sheetTimer.current);
+    setSheet(s);
+    setSheetKey((k) => k + 1);
+    setSheetOpen(true);
+  };
+  const closeSheet = () => {
+    setSheetOpen(false);
+    clearTimeout(sheetTimer.current);
+    sheetTimer.current = setTimeout(() => setSheet(null), 220);
+  };
+  // Returning from checkout with ?just=paid: celebrate once the invite has loaded.
+  const justPaid = useRef(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("just") !== "paid") return;
+    justPaid.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   const load = useCallback(
     async (silent = false) => {
@@ -64,8 +86,13 @@ export function InviteClient({ token }: { token: string }) {
       versionRef.current = ev.version;
       setError(null);
       setView(r.data);
+      if (justPaid.current) {
+        justPaid.current = false;
+        setJustSaved(true);
+        toast(themeCopy[ev.theme].paidHeadline);
+      }
     },
-    [token],
+    [token, toast],
   );
 
   useEffect(() => {
@@ -124,7 +151,7 @@ export function InviteClient({ token }: { token: string }) {
       const paid = view.guest.payment_status === "paid_online" || view.guest.payment_status === "paid_cash";
       return paid ? setConfirmNo(true) : sayNo();
     }
-    setSheet({ rsvp: r, step: 0 });
+    openSheet({ rsvp: r, step: 0 });
   };
 
   const vote = async (pollId: string, optionId: string) => {
@@ -189,9 +216,9 @@ export function InviteClient({ token }: { token: string }) {
           <StatusCard
             view={view}
             animate={justSaved}
-            onPay={() => (view.group.some((m) => m.guest_id !== guest.guest_id && m.payment_status === "unpaid") ? setSheet({ rsvp: "yes", step: 2 }) : pay([guest.guest_id]))}
+            onPay={() => (view.group.some((m) => m.guest_id !== guest.guest_id && m.payment_status === "unpaid") ? openSheet({ rsvp: "yes", step: 2 }) : pay([guest.guest_id]))}
             onCash={() => submit({ rsvp: "yes", plus_one: guest.plus_one, plus_one_name: guest.plus_one_name, dietary: guest.dietary, answers: guest.answers, preferred_channel: guest.preferred_channel, channel_consent: guest.channel_consent, payment_method: "cash" }).then((ok) => ok && toast(`✓ ${themeCopy[event.theme].cashLine(money(guest.amount_due_cents), view.organiser_name)}`))}
-            onYes={() => setSheet({ rsvp: "yes", step: 0 })}
+            onYes={() => openSheet({ rsvp: "yes", step: 0 })}
             onChange={() => setEditing(true)}
             onCalendar={calendar}
           />
@@ -208,17 +235,19 @@ export function InviteClient({ token }: { token: string }) {
 
       {sheet && (
         <RsvpSheet
+          key={sheetKey}
+          open={sheetOpen}
           view={view}
           rsvp={sheet.rsvp}
           startStep={sheet.step}
           onClose={() => {
-            setSheet(null);
+            closeSheet();
             setEditing(false);
           }}
           submit={submit}
           pay={pay}
           onDone={() => {
-            setSheet(null);
+            closeSheet();
             setEditing(false);
             setJustSaved(true);
             toast(themeCopy[view.event.theme].confirmLine[sheet.rsvp]);

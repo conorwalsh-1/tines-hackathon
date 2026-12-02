@@ -15,13 +15,21 @@ import { AddGuestsSheet, GuestsTab } from "@/components/org/GuestsTab";
 import { ChaseTab } from "@/components/org/ChaseTab";
 import { VenuesTab } from "@/components/org/VenuesTab";
 import { OutboxTab, PollsTab } from "@/components/org/OutboxPolls";
-import { CHANNEL_LABEL, ConfirmSheet, ErrorCard } from "@/components/org/ui";
+import { btnPrimary, btnSecondary, CHANNEL_LABEL, ConfirmSheet, ErrorCard, h1Cls, Pill } from "@/components/org/ui";
+import { BellRing, Pencil, Send, UserPlus, WifiOff } from "lucide-react";
 
 const TABS = ["Overview", "Guests", "Polls", "Venues", "Chase", "Outbox"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function EventDashboard() {
   const { id } = useParams<{ id: string }>();
+  // During client navigation the URL can lag one render behind; re-render until the id appears.
+  const [, bump] = useState(0);
+  useEffect(() => {
+    if (id) return;
+    const t = setTimeout(() => bump((n) => n + 1), 30);
+    return () => clearTimeout(t);
+  });
   const router = useRouter();
   const toast = useToast();
   const clearToast = useClearToast();
@@ -43,6 +51,7 @@ export default function EventDashboard() {
   const [outboxKey, setOutboxKey] = useState(0);
 
   const load = useCallback(async () => {
+    if (!id) return; // URL not updated yet during client navigation
     const r = await orgApi("get_dashboard", { event_id: id });
     if (r.ok) {
       setView(r.data);
@@ -100,6 +109,13 @@ export default function EventDashboard() {
 
   const t = view ? themes[view.event.theme] : null;
   const notInvited = view?.guests.filter((g) => !g.invited_at && g.rsvp === "pending") ?? [];
+  const counts: Partial<Record<Tab, number>> = view
+    ? {
+        Guests: view.guests.length,
+        Polls: view.polls.filter((p) => p.status === "open").length,
+        Chase: view.guests.filter((g) => g.rsvp === "yes" && g.payment_status === "unpaid").length,
+      }
+    : {};
   const goingOrMaybe = view?.guests.filter((g) => g.rsvp === "yes" || g.rsvp === "maybe").length ?? 0;
   const channelSummary = (gs: Guest[]) =>
     Object.entries(gs.reduce<Record<string, number>>((a, g) => ((a[channelFor(g)] = (a[channelFor(g)] ?? 0) + 1), a), {}))
@@ -107,8 +123,8 @@ export default function EventDashboard() {
       .join(" · ");
 
   return (
-    <div className="min-h-dvh pb-24 text-[#111827] lg:text-[18px]">
-      <div className="h-1" style={{ background: t?.colors.primary ?? "#1F2937" }} />
+    <div className="min-h-dvh pb-24 text-ink">
+      <div className="h-1" style={{ background: t?.colors.primary ?? "var(--color-primary)" }} />
       <OrgHeader
         back={{ href: "/dashboard", label: "Events" }}
         menu={[
@@ -120,41 +136,65 @@ export default function EventDashboard() {
         {!view ? (
           <div className="space-y-4" aria-busy="true">
             <div className="skeleton h-7 w-2/3" />
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-28" />)}
+            <div className="grid grid-cols-3 gap-3 lg:grid-cols-5">
+              {[0, 1, 2, 3].map((i) => <div key={i} className={`skeleton ${i ? "h-28" : "col-span-3 h-36 lg:col-span-2"}`} />)}
             </div>
             {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-14" />)}
           </div>
         ) : (
           <>
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h1 className="text-xl font-bold lg:text-2xl">
+              <div className="min-w-0">
+                <h1 className={h1Cls}>
                   <span aria-hidden>{t?.emoji} </span>
                   {view.event.title}
                 </h1>
-                <p className="text-sm text-[#6B7280]">
-                  {day(view.event.starts_at)} · {view.event.venue_name}
+                <p className="mt-1 flex items-center gap-2 text-sm text-muted">
+                  <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: t?.colors.primary ?? "var(--color-primary)" }} />
+                  <span className="truncate">
+                    {day(view.event.starts_at)} · {view.event.venue_name}
+                  </span>
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-              {offline && <span className="shrink-0 rounded-full bg-[#FFFBEB] px-3 py-1 text-xs font-semibold text-[#92400E]">Offline · retrying</span>}
-              <Link href={`/events/${view.event.event_id}/edit`} className="inline-flex min-h-11 items-center rounded-xl border border-[#E5E7EB] bg-white px-4 font-semibold">Edit</Link>
+                {offline && (
+                  <Pill tone="warn">
+                    <WifiOff size={12} strokeWidth={2} aria-hidden />
+                    Offline · retrying
+                  </Pill>
+                )}
+                <Link href={`/events/${view.event.event_id}/edit`} className={btnSecondary}>
+                  <Pencil size={16} strokeWidth={2} aria-hidden />
+                  Edit
+                </Link>
               </div>
             </div>
 
             <StatTiles view={view} onFilter={(f) => { setFilter(f); setTab("Guests"); }} />
 
-            <nav className="overflow-x-auto" aria-label="Dashboard sections">
-              <div className="flex gap-1 rounded-xl bg-[#EEF0F3] p-1" role="tablist">
-                {TABS.map((x) => (
-                  <button key={x} id={`tab-${x}`} role="tab" aria-selected={tab === x} onClick={() => setTab(x)} className={`min-h-10 min-w-0 flex-auto rounded-lg px-1.5 text-[13px] font-semibold sm:px-3 lg:text-sm ${tab === x ? "bg-white shadow-sm" : "text-[#4B5563]"}`}>
-                    {x}
-                  </button>
-                ))}
+            <nav aria-label="Dashboard sections">
+              <div className="scroll-fade flex gap-5 overflow-x-auto border-b border-line" role="tablist">
+                {TABS.map((x) => {
+                  const n = counts[x];
+                  return (
+                    <button
+                      key={x}
+                      id={`tab-${x}`}
+                      role="tab"
+                      aria-selected={tab === x}
+                      aria-controls="tab-panel"
+                      onClick={() => setTab(x)}
+                      className={`relative inline-flex h-11 shrink-0 items-center text-sm font-medium text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-selected:text-ink ${tab === x ? "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-ink after:content-['']" : ""}`}
+                    >
+                      {x}
+                      {!!n && <span className="ml-1.5 rounded-full bg-subtle px-1.5 text-xs text-muted-strong tabular-nums">{n}</span>}
+                    </button>
+                  );
+                })}
               </div>
             </nav>
 
+            <div key={tab} id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="motion-safe:animate-[fade_150ms_ease-out]">
             {tab === "Overview" && (
               <Attention
                 view={view}
@@ -178,18 +218,26 @@ export default function EventDashboard() {
             )}
             {tab === "Chase" && <ChaseTab eventId={view.event.event_id} preselect={nudge} onSent={() => { setOutboxKey((k) => k + 1); load(); }} />}
             {tab === "Outbox" && <OutboxTab eventId={view.event.event_id} refreshKey={outboxKey} />}
+            </div>
           </>
         )}
       </main>
 
       {view && tab !== "Chase" && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E5E7EB] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-          <div className="mx-auto grid h-16 max-w-3xl grid-cols-3 gap-2 px-4 py-2">
-            <button className="rounded-xl border border-[#E5E7EB] font-semibold" onClick={() => setAdding(true)}>+ Guests</button>
-            <button className="rounded-xl border border-[#E5E7EB] font-semibold disabled:opacity-40" disabled={!notInvited.length} onClick={() => setSendTo(notInvited)}>
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(17,24,39,.06)] backdrop-blur lg:inset-x-auto lg:bottom-4 lg:left-1/2 lg:w-[min(768px,calc(100%-2rem))] lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:border-line lg:pb-0">
+          <div className="mx-auto grid max-w-3xl grid-cols-[auto_auto_1fr] gap-2 px-4 py-2.5 lg:px-2.5">
+            <button className={btnSecondary} onClick={() => setAdding(true)}>
+              <UserPlus size={18} strokeWidth={2} aria-hidden />
+              Guests
+            </button>
+            <button className={btnSecondary} disabled={!notInvited.length} onClick={() => setSendTo(notInvited)}>
+              <Send size={18} strokeWidth={2} aria-hidden />
               Send{notInvited.length ? ` (${notInvited.length})` : ""}
             </button>
-            <button className="rounded-xl bg-[#1F2937] font-semibold text-white" onClick={() => { setNudge(null); setTab("Chase"); }}>Chase</button>
+            <button className={btnPrimary} onClick={() => { setNudge(null); setTab("Chase"); }}>
+              <BellRing size={18} strokeWidth={2} aria-hidden />
+              Chase
+            </button>
           </div>
         </div>
       )}

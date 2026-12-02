@@ -9,6 +9,30 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Inter", system-ui, sans-serif;
+  /* Mirrors appUi in src/design/tokens.ts. Use these names instead of hex values. */
+  --color-ink: #111827;
+  --color-ink-2: #374151;
+  --color-muted: #6B7280;
+  --color-muted-strong: #4B5563;
+  --color-line: #E5E7EB;
+  --color-line-soft: #F1F2F4;
+  --color-line-strong: #D1D5DB;
+  --color-canvas: #F7F7F8;
+  --color-subtle: #F3F4F6;
+  --color-primary: #1F2937;
+  --color-ok: #15803D;
+  --color-ok-bg: #DCFCE7;
+  --color-ok-ink: #166534;
+  --color-warn: #B45309;
+  --color-warn-bg: #FEF3C7;
+  --color-warn-ink: #92400E;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEE2E2;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-pop: 0 4px 16px rgba(17, 24, 39, 0.10);
+  --shadow-sheet: 0 -8px 32px rgba(17, 24, 39, 0.18);
 }
 
 body {
@@ -18,7 +42,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 @keyframes sheet { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
@@ -26,16 +50,26 @@ body {
 @keyframes rise { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes pop { from { transform: scale(0.6); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes shimmer { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+@keyframes sheet-out { from { transform: none; opacity: 1 } to { transform: translateY(100%); opacity: 0.6 } }
+@keyframes fade-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes draw { to { stroke-dashoffset: 0 } }
+@keyframes pop-bounce { 0% { transform: scale(0.5); opacity: 0 } 70% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes slide-in-right { from { transform: translateX(8px); opacity: 0 } to { transform: none; opacity: 1 } }
 
 /* Themed surfaces read these variables (set by ThemeVars). */
 .themed { background: var(--t-bg); color: var(--t-text); font-family: var(--t-body), system-ui, sans-serif; }
-.t-heading { font-family: var(--t-heading), serif; }
+.t-heading { font-family: var(--t-heading), var(--t-body), Georgia, serif; }
 .t-surface { background: var(--t-surface); border-radius: var(--t-radius); }
 .t-muted { color: var(--t-muted); }
-.t-btn { background: var(--t-primary); color: var(--t-on-primary); border-radius: var(--t-radius); }
-.t-btn-2 { background: var(--t-surface); color: var(--t-text); border: 1.5px solid var(--t-primary); border-radius: var(--t-radius); }
+.t-btn { background: var(--t-primary); color: var(--t-on-primary); border-radius: var(--t-radius); transition: transform 150ms ease-out, filter 150ms ease-out, opacity 150ms; }
+.t-btn-2 { background: var(--t-surface); color: var(--t-text); border: 1.5px solid var(--t-primary); border-radius: var(--t-radius); transition: transform 150ms ease-out, background-color 150ms ease-out, opacity 150ms; }
+.t-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.t-btn:active:not(:disabled), .t-btn-2:active:not(:disabled) { transform: scale(0.98); }
 .t-link { color: var(--t-primary); }
 .t-ring:focus-visible, .themed :focus-visible { outline: 3px solid var(--t-primary); outline-offset: 2px; }
+.check-draw path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw 350ms 180ms cubic-bezier(.65,0,.35,1) forwards; }
+@media (prefers-reduced-motion: reduce) { .check-draw path { stroke-dashoffset: 0; } }
+.scroll-fade { mask-image: linear-gradient(to right, #000 85%, transparent); }
 .skeleton { background: #e5e7eb; border-radius: 8px; animation: shimmer 1.2s ease-in-out infinite; }
 
 /* Projector: everything is rem-based, so this scales the whole UI (ux/screens/dashboard.md). */

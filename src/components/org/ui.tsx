@@ -3,11 +3,39 @@ import type { Channel, Guest } from "@/contracts/types";
 import { Sheet } from "@/components/ui/Sheet";
 import { money } from "@/lib/format";
 
-export const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold disabled:opacity-50";
-export const btnPrimary = `${btn} bg-[#1F2937] text-white`;
-export const btnSecondary = `${btn} border border-[#E5E7EB] bg-white text-[#111827]`;
-export const card = "rounded-xl border border-[#E5E7EB] bg-white";
-export const inputCls = "min-h-11 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 text-[#111827]";
+// Shared organiser UI. Colours/radii/shadows come from the @theme tokens in globals.css (ink, muted, line, subtle, primary, ok/warn/danger…).
+export const btn =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[0.9375rem] font-semibold transition-[background-color,box-shadow,transform,opacity] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50";
+export const btnPrimary = `${btn} bg-primary text-white shadow-card hover:bg-ink`;
+export const btnSecondary = `${btn} bg-white text-ink ring-1 ring-black/10 shadow-card hover:bg-subtle`;
+export const btnSuccess = `${btn} bg-white text-ok ring-1 ring-ok/40 shadow-card hover:bg-ok-bg`;
+export const btnGhost = `${btn} text-ink hover:bg-subtle`;
+/** Compact row action: 36px visual, 44px hit area. */
+export const btnRow = "relative inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium text-ink ring-1 ring-black/10 shadow-card transition-[background-color,transform] duration-150 ease-out hover:bg-subtle active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary after:absolute after:-inset-1 after:content-['']";
+export const card = "rounded-card bg-white ring-1 ring-black/[0.06] shadow-card";
+export const inputCls =
+  "min-h-11 w-full min-w-0 rounded-control border border-line-strong bg-white px-3 text-ink transition-[border-color,box-shadow] duration-150 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20";
+/** Page title, section heading (h2), overline label. */
+export const h1Cls = "text-2xl font-semibold tracking-tight text-ink lg:text-3xl";
+export const h2Cls = "text-xl font-semibold tracking-tight text-ink";
+export const overline = "text-xs font-semibold tracking-wider text-muted uppercase";
+
+export type Tone = "ok" | "warn" | "muted" | "danger";
+const PILL: Record<Tone, string> = { ok: "bg-ok-bg text-ok-ink", warn: "bg-warn-bg text-warn-ink", muted: "bg-subtle text-muted-strong", danger: "bg-danger-bg text-danger" };
+export function Pill({ tone = "muted", children, className = "" }: { tone?: Tone; children: React.ReactNode; className?: string }) {
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${PILL[tone]} ${className}`}>{children}</span>;
+}
+
+export function Spinner({ className = "" }: { className?: string }) {
+  return <span className={`inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-80 ${className}`} aria-hidden />;
+}
+
+const AVATAR_BG = ["bg-[#E0E7FF] text-[#3730A3]", "bg-[#FCE7F3] text-[#9D174D]", "bg-[#DCFCE7] text-[#166534]", "bg-[#FEF3C7] text-[#92400E]", "bg-[#E0F2FE] text-[#075985]", "bg-[#F3E8FF] text-[#6B21A8]"];
+export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
+  const initials = name.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+  const i = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_BG.length;
+  return <span aria-hidden className={`grid shrink-0 place-items-center rounded-full font-semibold ${size === "sm" ? "h-7 w-7 text-[11px]" : "h-9 w-9 text-xs"} ${AVATAR_BG[i]}`}>{initials}</span>;
+}
 
 export const CHANNEL_ICON: Record<Channel, string> = { email: "✉", sms: "💬", whatsapp: "🟢" };
 export const CHANNEL_LABEL: Record<Channel, string> = { email: "Email", sms: "SMS", whatsapp: "WhatsApp" };

@@ -2,5 +2,6 @@ color = "purple"
 output = true
 route = "/headcount-org"
 route_auth = "external_id"
+external_id = "__EXTERNAL_ID_ORG__"
 route_type = "api"
 timeout = 60

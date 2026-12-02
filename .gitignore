@@ -64,3 +64,6 @@ yarn-error.log*
 next-env.d.ts
 !.env.example
 .local-3b/
+
+# 3B route external_ids (secrets, filled in by scripts/space.sh push)
+.3b-route-ids

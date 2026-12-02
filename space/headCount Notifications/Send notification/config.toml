@@ -2,5 +2,6 @@ color = "orange"
 output = true
 route = "/headcount-notify"
 route_auth = "external_id"
+external_id = "__EXTERNAL_ID_NOTIFY__"
 route_type = "api"
 timeout = 30

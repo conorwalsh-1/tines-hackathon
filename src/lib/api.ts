@@ -1,0 +1,42 @@
+"use client";
+// Typed browser client for our /api/* proxy routes (SHARED §7).
+import { useEffect, useRef, useState } from "react";
+import type { ApiResult, GuestActions, OrgActions } from "@/contracts/types";
+
+async function call<T>(path: string, action: string, data: unknown): Promise<ApiResult<T>> {
+  try {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, data }), cache: "no-store" });
+    const json = (await res.json()) as ApiResult<T>;
+    return json && typeof json === "object" && "ok" in json ? json : { ok: false, status: res.status, error: "Unexpected response" };
+  } catch {
+    return { ok: false, status: 0, error: "Network error — check your connection" };
+  }
+}
+
+export const guestApi = <A extends keyof GuestActions>(action: A, data: GuestActions[A]["in"]) => call<GuestActions[A]["out"]>("/api/guest", action, data);
+export const orgApi = <A extends keyof OrgActions>(action: A, data: OrgActions[A]["in"]) => call<OrgActions[A]["out"]>("/api/org", action, data);
+export const logout = () => call<Record<string, never>>("/api/org", "logout", {});
+
+/** Poll an async action every intervalMs until `until(data)` is true, or it errors. Pass fn=null to stop. */
+export function usePoll<T>(fn: (() => Promise<ApiResult<T>>) | null, opts: { intervalMs?: number; until: (d: T) => boolean }) {
+  const [result, setResult] = useState<ApiResult<T> | null>(null);
+  const untilRef = useRef(opts.until);
+  untilRef.current = opts.until;
+  useEffect(() => {
+    if (!fn) return;
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      const r = await fn();
+      if (stop) return;
+      setResult(r);
+      if (r.ok && !untilRef.current(r.data)) timer = setTimeout(tick, opts.intervalMs ?? 2000);
+    };
+    tick();
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+    };
+  }, [fn, opts.intervalMs]);
+  return result;
+}

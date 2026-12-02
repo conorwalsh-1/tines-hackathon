@@ -1,0 +1,6 @@
+output = true
+route = "/onboarding"
+route_auth = "space"
+route_type = "webpage"
+title = "Globex Corporation — New Hire Onboarding Portal"
+timeout = 45

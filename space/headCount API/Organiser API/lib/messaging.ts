@@ -4,12 +4,12 @@ import type { Channel, MessageType } from "./types";
 import type { EventRec, GuestRec, MessageRec, OrganiserRec } from "./model";
 import { get, put } from "./store";
 import { chooseChannel, euros, firstName, newId, now, prettyDate, prettyTime } from "./rules";
-import { appUrl, setting } from "./config";
+import { appLink, appUrl, setting } from "./config";
 
 export type Vars = Record<string, string>;
 
-export const inviteUrl = (token: string) => `${appUrl()}/i/${token}`;
-export const payUrl = (token: string, ps: string) => `${appUrl()}/pay/${token}?s=${ps}`;
+export const inviteUrl = (token: string) => appLink(`/i/${token}`);
+export const payUrl = (token: string, ps: string) => appLink(`/pay/${token}?s=${ps}`);
 
 export function baseVars(e: EventRec, org: OrganiserRec | null, g?: GuestRec): Vars {
   const maps = e.venue_maps_url ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue_name}, ${e.venue_address}`)}`;

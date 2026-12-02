@@ -87,6 +87,9 @@ const QUERY: Record<Theme, string> = {
   christmas: "Christmas party venue private dining in {area}", black_tie: "hotel ballroom function room in {area}",
   wedding: "wedding venue in {area}", birthday: "bar private room group dining in {area}",
 };
+// Google's PRICE_LEVEL_* enum → the € scale the app shows (and the contract's Budget uses).
+const PRICE: Record<string, string> = { PRICE_LEVEL_FREE: "Free", PRICE_LEVEL_INEXPENSIVE: "€", PRICE_LEVEL_MODERATE: "€€", PRICE_LEVEL_EXPENSIVE: "€€€", PRICE_LEVEL_VERY_EXPENSIVE: "€€€€" };
+const priceLabel = (level?: string) => (level ? PRICE[level] ?? null : null);
 interface Place { id: string; displayName?: { text: string }; formattedAddress?: string; rating?: number; userRatingCount?: number; priceLevel?: string; googleMapsUri?: string }
 
 export async function venueSearch(e: EventRec, area: string, headcount: number, budget: Budget, notes: string): Promise<SearchRec> {
@@ -120,7 +123,7 @@ export async function venueSearch(e: EventRec, area: string, headcount: number, 
     rows = chosen.map(({ p, reason }, i) => ({
       suggestion_id: newId("sug"), event_id: e.event_id, search_id: s.search_id, place_id: p.id,
       name: p.displayName?.text ?? "Venue", address: p.formattedAddress ?? area, rating: p.rating ?? null, rating_count: p.userRatingCount ?? null,
-      price_level: p.priceLevel ?? null, maps_url: p.googleMapsUri ?? `https://www.google.com/maps/place/?q=place_id:${p.id}`, ai_reason: reason, rank: i + 1,
+      price_level: priceLabel(p.priceLevel), maps_url: p.googleMapsUri ?? `https://www.google.com/maps/place/?q=place_id:${p.id}`, ai_reason: reason, rank: i + 1,
     }));
   } else if (!key) {
     // No Places key configured: serve the demo suggestions so the flow still works.

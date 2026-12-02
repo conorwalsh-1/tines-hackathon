@@ -11,6 +11,8 @@ let file: Record<string, string> = {};
 // Where the web app is hosted (the Web step on 3B). Links in every message use it; APP_URL in 3B env overrides.
 export const DEFAULT_APP_URL = "https://general--smooth-maize.3b.run/app";
 export const appUrl = () => (process.env.APP_URL || DEFAULT_APP_URL).replace(/\/$/, "");
+// The 3B page routes in the hash: /app#/i/<token>. Every link in a message is built with this.
+export const appLink = (path: string) => `${appUrl()}#${path}`;
 
 export async function loadConfig(): Promise<void> {
   const f = Bun.file(`${ROOT}/config.json`);

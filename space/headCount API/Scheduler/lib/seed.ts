@@ -62,11 +62,11 @@ export function buildSeed() {
     maps_url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${address}`)}`, ai_reason: reason, rank,
   });
   const venue_suggestions = [
-    v(1, "The Savoy Hotel", "Henry St, Limerick", 4.6, 1850, "PRICE_LEVEL_EXPENSIVE", "Private function rooms for 40 with festive set menus."),
-    v(2, "Dolans Warehouse", "3-4 Dock Rd, Limerick", 4.6, 3200, "PRICE_LEVEL_MODERATE", "Lively venue with a DJ setup, ideal for a party crowd."),
-    v(3, "The Locke Bar", "3 George's Quay, Limerick", 4.5, 2900, "PRICE_LEVEL_MODERATE", "Riverside pub with a private upstairs room and good food."),
-    v(4, "The Stables Club", "University of Limerick, Castletroy", 4.4, 900, "PRICE_LEVEL_INEXPENSIVE", "Budget-friendly with space for big groups."),
-    v(5, "Absolute Hotel", "Sir Harry's Mall, Limerick", 4.3, 2100, "PRICE_LEVEL_MODERATE", "Modern riverside function room within budget."),
+    v(1, "The Savoy Hotel", "Henry St, Limerick", 4.6, 1850, "€€€", "Private function rooms for 40 with festive set menus."),
+    v(2, "Dolans Warehouse", "3-4 Dock Rd, Limerick", 4.6, 3200, "€€", "Lively venue with a DJ setup, ideal for a party crowd."),
+    v(3, "The Locke Bar", "3 George's Quay, Limerick", 4.5, 2900, "€€", "Riverside pub with a private upstairs room and good food."),
+    v(4, "The Stables Club", "University of Limerick, Castletroy", 4.4, 900, "€", "Budget-friendly with space for big groups."),
+    v(5, "Absolute Hotel", "Sir Harry's Mall, Limerick", 4.3, 2100, "€€", "Modern riverside function room within budget."),
   ];
   const msg = (id: string, guest_id: string, guest_name: string, channel: MessageRec["channel"], type: MessageRec["type"], subject: string | null, body: string, status: MessageRec["status"]): MessageRec =>
     ({ message_id: id, event_id: "evt_xmas", guest_id, guest_name, channel, type, subject, body, status, fallback_of: null, created_at: INVITED });

@@ -49,7 +49,9 @@ export function OutboxTab({ eventId, refreshKey }: { eventId: string; refreshKey
                   <span aria-hidden>✉ </span>
                   {m.subject ?? TYPE_LABEL[m.type]}
                 </p>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${m.status === "failed" ? "bg-[#FEF2F2] text-[#B91C1C]" : "bg-[#F0FDF4] text-[#15803D]"}`}>{m.status === "failed" ? "✕ Failed" : "✓ Sent"}</span>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${m.status === "failed" ? "bg-[#FEF2F2] text-[#B91C1C]" : m.status === "simulated" ? "bg-[#FFFBEB] text-[#92400E]" : "bg-[#F0FDF4] text-[#15803D]"}`}>
+                  {m.status === "failed" ? "✕ Failed" : m.status === "simulated" ? "Simulated" : "✓ Sent"}
+                </span>
               </div>
               <p className="mt-1 line-clamp-2 text-sm whitespace-pre-line text-[#374151]">{m.body}</p>
               {meta}

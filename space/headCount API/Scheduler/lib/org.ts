@@ -5,7 +5,7 @@ import { get, list, put, resetDemoData } from "./store";
 import { amountFor, ApiError, computeStats, fail, firstName, newId, normPhone, now, pollView, randomId, validEmail } from "./rules";
 import { notify } from "./messaging";
 import { broadcast, callList, changedFields, chaseDrafts, runScheduler, venueSearch } from "./jobs";
-import { appUrl, saveConfig } from "./config";
+import { appLink, saveConfig } from "./config";
 import { timingSafeEqual } from "./rules";
 
 type Data = Record<string, any>;
@@ -19,7 +19,7 @@ async function requestLogin(d: Data) {
   if (!org) { const id = newId("org"); org = await put("organisers", id, { organiser_id: id, name: email.split("@")[0], email }); }
   const token = randomId(32);
   await put<SessionRec>("sessions", token, { session_token: token, organiser_id: org.organiser_id, kind: "magic", expires_at: new Date(Date.now() + 15 * 60_000).toISOString(), used: false });
-  const link = `${appUrl()}/auth/${token}`;
+  const link = appLink(`/auth/${token}`);
   const fakeEvent = { event_id: "", organiser_id: org.organiser_id, title: "headCount", starts_at: now(), rsvp_deadline: now(), venue_name: "", venue_address: "", venue_maps_url: null } as unknown as EventRec;
   await notify({ event: fakeEvent, organiser: org, type: "magic_link", vars: { invite_url: link } });
   return { sent: true as const };

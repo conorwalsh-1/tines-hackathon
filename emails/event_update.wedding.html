@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>An update about {{event_title}}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
+</head>
+<!-- PLAIN TEXT FALLBACK
+A small change
+
+{{change_summary}}
+
+📅 {{event_date_pretty}} · {{event_time_pretty}}
+📍 {{venue_name}}, {{venue_address}}
+
+Your reply still stands. Change it on your invite if you need to.
+
+See the details: {{invite_url}}
+-->
+<body style="margin:0;padding:0;background:#FFFDFB">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFDFB"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid #F4E1DC;border-radius:12px;overflow:hidden">
+<tr><td><img src="{{app_url}}/art/wedding.png" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
+<tr><td style="padding:32px 32px 8px;font-family:Lato, Helvetica, Arial, sans-serif">
+<h1 style="margin:0 0 20px;font-family:'Cormorant Garamond',Lato, Helvetica, Arial, sans-serif;font-size:30px;line-height:36px;color:#2E2E2E">A small change</h1>
+<p style="margin:0 0 16px;font-size:16px;line-height:24px;color:#2E2E2E"><strong>{{change_summary}}</strong></p><p style="margin:0 0 16px;font-size:16px;line-height:24px;color:#2E2E2E">📅 {{event_date_pretty}} · {{event_time_pretty}}<br>📍 <a href="{{maps_url}}" style="color:inherit">{{venue_name}}</a>, {{venue_address}}</p><p style="margin:0 0 16px;font-size:16px;line-height:24px;color:#2E2E2E">Your reply still stands. Change it on your invite if you need to.</p>
+</td></tr>
+<tr><td align="center" style="padding:8px 32px 32px;font-family:Lato, Helvetica, Arial, sans-serif">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:#5F7151">
+<a href="{{invite_url}}" style="display:inline-block;padding:16px 40px;font-family:Lato, Helvetica, Arial, sans-serif;font-size:18px;font-weight:bold;color:#FFFFFF;text-decoration:none;border-radius:8px">See the details</a>
+</td></tr></table>
+
+</td></tr>
+</table>
+<p style="margin:16px 0 0;font-family:Lato, Helvetica, Arial, sans-serif;font-size:12px;color:#5C5C5C">Sent with headCount · invites that collect the money</p>
+</td></tr></table>
+</body></html>

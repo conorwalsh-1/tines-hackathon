@@ -1,0 +1,1 @@
+Update for {{event_title}}: {{change_summary}} Details: {{invite_url}}

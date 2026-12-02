@@ -1,0 +1,1 @@
+Thanks {{guest_first_name}}! Your reply for {{event_title}} is saved. Change it any time: {{invite_url}}

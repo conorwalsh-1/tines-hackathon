@@ -1,0 +1,1 @@
+{{organiser_name}} invited you to {{event_title}} on {{event_date_pretty}} at {{venue_name}}. RSVP here: {{invite_url}}

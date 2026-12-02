@@ -1,0 +1,1 @@
+Votes are in for {{event_title}}: {{poll_winner}}. Details: {{invite_url}}

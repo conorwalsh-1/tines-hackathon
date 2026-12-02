@@ -1,0 +1,1 @@
+Hi {{guest_first_name}}, {{amount_pretty}} to go for {{event_title}}. Pay here or tell {{organiser_name}} you'll bring cash: {{pay_url}}

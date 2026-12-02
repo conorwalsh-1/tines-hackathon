@@ -1,0 +1,1 @@
+Paid ✓ {{amount_pretty}} for {{event_title}}. See you on {{event_date_pretty}}! {{invite_url}}

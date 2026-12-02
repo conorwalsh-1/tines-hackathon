@@ -1,0 +1,1 @@
+Tomorrow: {{event_title}}, {{event_time_pretty}} at {{venue_name}}. Directions: {{maps_url}}

@@ -1,0 +1,1 @@
+{{organiser_name}} asks: {{poll_question}} Vote for {{event_title}} here: {{invite_url}}

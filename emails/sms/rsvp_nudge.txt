@@ -1,0 +1,1 @@
+Hi {{guest_first_name}}, can you make {{event_title}} on {{event_date_pretty}}? Replies close {{deadline_pretty}}: {{invite_url}}

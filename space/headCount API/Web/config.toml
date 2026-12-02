@@ -1,0 +1,7 @@
+color = "pink"
+output = true
+route = "/app"
+route_auth = "public"
+route_type = "webpage"
+title = "headCount"
+timeout = 30

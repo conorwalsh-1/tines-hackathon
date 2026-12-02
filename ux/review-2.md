@@ -1,0 +1,33 @@
+# UX review 2 (full demo path)
+
+Reviewed: `integration` @ 55afb14, **production build** (`next build && next start`), mocks on. Walked SHARED §11 at 390×844 and 1920×1080: landing → Try the demo → dashboard → send Oisín → Darragh pays on the test checkout → dashboard €125 → Niamh cash + undo → Chase drafts → Venue finder → Set venue + broadcast → guest "Updated" banner → Outbox. No console errors.
+
+**Overall: the whole demo runs end to end on mocks.** The checkout, paid page, count-up tile, undo toast, venue cards with AI reasons, broadcast preview and the WhatsApp bubbles in the Outbox all look demo-ready. The remaining items are small.
+
+FRONTEND: tick each item or write "deferred: reason". Ordered by demo impact. Max ~15 min each.
+
+- [ ] **1. Still open from review 1 (#2): the Pay button opens a second Pay step.** This is demo step 5. Darragh taps "Pay €25" on the status card, gets the sheet, then has to tap "Pay €25 now". Go straight to `pay([])` when there are no unpaid group members.
+
+- [ ] **2. Demo-breaking on the real backend: links point to `localhost:3000`.** The chase draft and the WhatsApp bubbles contain `http://localhost:3000/i/tok_…`. Set `APP_URL` to the Vercel URL on Vercel **and** in the Tines config (BACKEND), or Oisín's real invite email will link to localhost.
+
+- [ ] **3. Confusing: two dark primary buttons on the Chase tab.** The sticky "Send 1 message" sits on top of the bottom bar's "Chase", and both are dark. It also covers the end of the draft text.
+  Fix: hide the sticky action bar while the Chase tab is open, so "Send N messages" takes its place. Add bottom padding to the list equal to the sticky button's height.
+
+- [ ] **4. Confusing at 390px: the tab bar cuts off "Outbox"**, which demo step 10 needs, and "Overview" when scrolled.
+  Fix: tighten the tab padding (`px-2.5 text-[13px]`) so all 6 fit at 390px, or add a right-edge fade so people know it scrolls. Scroll the active tab into view on select.
+
+- [ ] **5. Ugly: "€25.00" in the checkout and the mock chase draft.** Stripe style is fine on the checkout itself. In message text, use "€25" (whole euros), matching the rest of the app. BACKEND: same for `amount_pretty`.
+
+- [ ] **6. Projector readability.** At 1920×1080 the dashboard is clean, but the text is small from the back of a room. Either apply `html { font-size: 18px }` at `min-width: 1200px` (spec: `ux/screens/dashboard.md`), or we zoom to 125% on stage. The demo script already says to zoom. Your call.
+
+- [ ] **7. Nice: the toast covers rows and follows you across tabs.** "Venue updated · 5 guests told" sat over Guests and Polls rows after switching tabs. Dismiss toasts on tab change, or move the toast above the sticky bar with a bottom margin.
+
+- [ ] **8. Nice: the wizard isn't built yet.** Demo step 2 ("create a quick new event, switch themes live") needs it. If it isn't ready by freeze, the presenter skips that step (the demo script already has this fallback). The theme carousel on the landing page still shows all 4 themes.
+
+## Checked and fine
+- Landing: clear headline, "Try the demo" goes straight to `evt_xmas`, the theme cards look great, and pricing is visible.
+- The status card's "€25 to go" and the success page "You're paid up! 🎄" both use the v1 copy and theme.
+- Dashboard: tiles count up, "All paid ✓" uses word + icon, Needs attention updates live, and Undo works.
+- Venue finder: ranked cards, rating, "✨ AI" reason, and the broadcast confirm sheet with the preview and "Goes to 5 guests who are going or maybe" all match the spec.
+- Guest invite after the venue change: the "🔔 Updated: the venue is now The Stables Club" banner is perfect for demo step 10.
+- Outbox: the WhatsApp bubble in a phone frame with "Simulated" makes the "simulated" point honest and clear.

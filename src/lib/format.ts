@@ -23,3 +23,18 @@ export const mapsUrl = (venueName: string, address: string, url: string | null) 
   url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName}, ${address}`)}`;
 
 export const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`));
+
+const partsF = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** ISO UTC → { date: "2026-12-18", time: "19:30" } in Europe/Dublin. */
+export function toDublin(iso: string) {
+  const p = Object.fromEntries(partsF.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+/** Europe/Dublin wall time → ISO UTC ("2026-12-18T19:30:00Z"). */
+export function fromDublin(date: string, time: string) {
+  const guess = new Date(`${date}T${time || "00:00"}:00Z`);
+  if (isNaN(guess.getTime())) return "";
+  const { date: d, time: t } = toDublin(guess.toISOString());
+  const offset = new Date(`${d}T${t}:00Z`).getTime() - guess.getTime();
+  return new Date(guess.getTime() - offset).toISOString().replace(".000", "");
+}

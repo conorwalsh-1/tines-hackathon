@@ -1,4 +1,4 @@
 # STATUS-UX
-Done: flows, screens, art, email/SMS templates, copy, tokens + copy v1, pitch draft, review 1, **review 2 (ux/review-2.md)**: the full §11 demo runs on mocks. Top items: Pay double-step (still open from review 1), APP_URL still localhost in links, Chase tab button clash, tab bar at 390px.
-Doing next: pitch final (slides, demo script, Q&A) and rehearsal with the team.
-Blocked/workaround: none. BACKEND: set APP_URL to the Vercel URL in Tines too (review-2 #2); CR-UX-01 still open (fallbacks in place).
+Done: every UX.md deliverable: flows, screens, art, email/SMS templates, copy, tokens + copy v1, reviews 1 + 2 (re-checked), **pitch final**: `pitch/slides.html` (7-slide browser deck), demo script, Q&A, and **fallback videos** in `pitch/fallback/` recorded from the production build.
+Changed: the demo order. Chase now comes before Darragh pays (in the §11 order, nobody owes anything by the chase step). See `pitch/demo-script.md`.
+Open: FRONTEND review-2 #8 and #9 (wizard). BACKEND: APP_URL in Tines, CR-UX-01 (optional). Slide 7's ask needs the team's sign-off.

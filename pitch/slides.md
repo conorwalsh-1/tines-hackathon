@@ -1,4 +1,6 @@
-# headCount pitch — slides (draft)
+# headCount pitch — slides
+
+**The deck itself is `pitch/slides.html`**: open it in a browser, press F for fullscreen, use →/← or click. This file is the outline and speaker notes.
 
 ~3 minutes total, with the live demo in the middle. 7 slides. Visual style: neutral dark slides (#111827 bg, white Inter text), theme art strips as accents, one idea per slide, big type (≥ 40px), no bullet walls.
 

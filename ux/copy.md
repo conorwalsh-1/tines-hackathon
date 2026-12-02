@@ -141,6 +141,27 @@ Voice: plain, warm, short. Money: friendly and factual, never guilt. Sentence ca
 | outbox.simulated | Simulated |
 | outbox.fallback | Sent by email instead ({channel} failed) |
 
+## Delete event
+| Key | Text |
+|---|---|
+| delete.menu | Delete event |
+| delete.title | Delete "{title}"? |
+| delete.draftBody | It hasn't been sent to anyone yet. This can't be undone. |
+| delete.sentBody | {n} guests have their invite link. It will stop working. |
+| delete.notify | Tell guests it's cancelled |
+| delete.paidWarning | {n} guests have paid {amount} online. Refunds aren't automatic. Sort them out with each guest before you delete. |
+| delete.seePaid | See who paid |
+| delete.button | Delete event |
+| delete.buttonNotify | Delete and tell {n} guests |
+| delete.buttonSilent | Delete without telling anyone |
+| delete.deleting | Deleting… |
+| delete.error | Couldn't delete the event. Try again. |
+| delete.toast | ✓ Deleted "{title}" |
+| delete.toastNotified | ✓ Deleted · {n} guests told |
+| delete.guestTitle | This event has been cancelled |
+| delete.guestBody | {organiser} cancelled "{title}". |
+| delete.message | ❌ {event_title} has been cancelled. Sorry for any trouble, and thanks for replying. |
+
 ## Toasts
 | Key | Text |
 |---|---|

@@ -15,6 +15,7 @@ Start from SHARED §10; these only change what clearly helps the demo. Copy keys
 | `create-wizard.md` | `/events/new`, `/events/[id]/edit` | demo |
 | `landing-login.md` | `/`, `/login`, `/auth/[token]` | demo |
 | `event-list.md` | `/dashboard` | nice |
+| `delete-event.md` | Edit page + dashboard ⋯ menu, guest "cancelled" page | post-demo (CR-UX-02) |
 
 ## Rules for every screen
 - Mobile first at 390px. Organiser screens centre at max-width 768px for the projector (body font 16px → 18px at ≥ 1200px wide).

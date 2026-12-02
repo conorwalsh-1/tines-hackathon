@@ -74,3 +74,84 @@ body {
 
 /* Projector: everything is rem-based, so this scales the whole UI (ux/screens/dashboard.md). */
 @media (min-width: 1200px) { html { font-size: 18px; } }
+
+/* ---------- Decorative layer (purely cosmetic; all motion is off for reduced-motion users) ---------- */
+
+/* Film grain over everything: breaks up flat fills. */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0.035; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Dot grid that fades out towards the bottom. */
+.bg-dots {
+  background-image: radial-gradient(rgba(17, 24, 39, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.5) 40%, transparent 85%);
+}
+
+/* Frosted glass bars. */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Soft blurred colour blobs (place inside a relative parent). */
+.glow-blob { position: absolute; border-radius: 9999px; filter: blur(60px); opacity: 0.45; pointer-events: none; }
+@keyframes drift { 0%, 100% { transform: translate(0, 0) scale(1) } 50% { transform: translate(14px, -10px) scale(1.06) } }
+@media (prefers-reduced-motion: no-preference) { .glow-blob { animation: drift 12s ease-in-out infinite; } .glow-blob + .glow-blob { animation-delay: -6s; } }
+
+/* Headline gradient text. */
+.gradient-text { background: linear-gradient(100deg, #111827 30%, #166534 75%, #15803D); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Light sweep across a button every few seconds. */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after {
+  content: ""; position: absolute; inset: -20% auto -20% -40%; width: 35%; z-index: 1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent); transform: skewX(-20deg) translateX(-120%);
+}
+@keyframes sweep { 0%, 65% { transform: skewX(-20deg) translateX(-120%) } 100% { transform: skewX(-20deg) translateX(520%) } }
+@media (prefers-reduced-motion: no-preference) { .shine::after { animation: sweep 4.5s ease-in-out 1.5s infinite; } }
+
+/* "LIVE" pulse dot. */
+.live-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: #16a34a; }
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #16a34a; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+}
+@keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0 } }
+
+/* Children fade up one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .stagger > * { animation: rise 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .stagger > *:nth-child(2) { animation-delay: 50ms } .stagger > *:nth-child(3) { animation-delay: 100ms }
+  .stagger > *:nth-child(4) { animation-delay: 150ms } .stagger > *:nth-child(5) { animation-delay: 200ms }
+  .stagger > *:nth-child(6) { animation-delay: 250ms } .stagger > *:nth-child(n + 7) { animation-delay: 300ms }
+}
+
+/* Raised card: hairline top highlight + lift on hover (desktop). */
+.card-hi { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(17, 24, 39, 0.05), 0 4px 12px -6px rgba(17, 24, 39, 0.08); }
+
+/* Hero tile: faint gradient border + inner glow. */
+.hero-tile { position: relative; background: linear-gradient(180deg, #ffffff, #fbfdfb); }
+.hero-tile::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.35), rgba(17, 24, 39, 0.06) 45%, rgba(21, 128, 61, 0.18));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+/* Gentle theme wash behind the invite art. */
+.theme-wash { position: relative; }
+.theme-wash::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 420px; pointer-events: none; z-index: 0;
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--t-primary) 14%, transparent), transparent 70%);
+}
+.theme-wash > * { position: relative; z-index: 1; }
+
+/* Theme art: lights twinkle / art gently breathes. */
+@keyframes twinkle { 0%, 100% { filter: brightness(1) saturate(1) } 50% { filter: brightness(1.08) saturate(1.15) } }
+@keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
+@media (prefers-reduced-motion: no-preference) {
+  .art-alive { animation: twinkle 3.2s ease-in-out infinite; }
+}

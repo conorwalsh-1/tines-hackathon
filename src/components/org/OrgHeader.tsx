@@ -13,7 +13,7 @@ export function OrgHeader({ back, menu = [], wide = false }: { back?: { href: st
   const [open, setOpen] = useState(false);
   const items: MenuItem[] = [...menu, { label: "Log out", icon: LogOut, onClick: async () => { await logout(); router.push("/"); } }];
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
+    <header className="glass sticky top-0 z-30 border-b border-line/70">
       <div className={`mx-auto flex h-14 items-center justify-between px-4 ${wide ? "max-w-5xl" : "max-w-3xl"}`}>
         <div className="w-28">
           {back && (

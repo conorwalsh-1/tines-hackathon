@@ -37,17 +37,18 @@ export default function Landing() {
   const form = sample(THEMES[i]);
 
   return (
-    <main className="mx-auto max-w-5xl overflow-x-clip px-5 pt-8 pb-12 text-ink lg:pt-12">
+    <main className="relative mx-auto max-w-5xl overflow-x-clip px-5 pt-8 pb-12 text-ink lg:pt-12">
+      <div aria-hidden className="bg-dots pointer-events-none absolute inset-x-0 top-0 -z-10 h-[720px]" />
       <p className="text-lg font-semibold tracking-tight">{brand.name}</p>
 
       <section className="mt-10 lg:mt-14 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-12">
         <div>
-          <h1 className="text-5xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance lg:text-6xl">{brand.tagline}</h1>
+          <h1 className="text-5xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance lg:text-6xl gradient-text">{brand.tagline}</h1>
           <p className="mt-5 max-w-md text-lg text-muted-strong">
             {brand.sub} No more chasing 30 people on WhatsApp.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <button className={`${btnPrimary} min-h-12 px-6 text-base`} onClick={demo.go} disabled={demo.busy}>
+            <button className={`${btnPrimary} shine min-h-12 px-6 text-base`} onClick={demo.go} disabled={demo.busy}>
               {demo.busy ? (
                 <>
                   <Spinner />
@@ -67,6 +68,8 @@ export default function Landing() {
         </div>
 
         <div className="relative mx-auto mt-12 w-fit lg:mt-0">
+          <div aria-hidden className="glow-blob -top-6 -right-10 h-56 w-56 bg-[#8B1E2D]" />
+          <div aria-hidden className="glow-blob bottom-0 -left-12 h-56 w-56 bg-[#15803D]" />
           <div className="rotate-[-3deg]">
             <div className="lg:hidden">
               <PhonePreview f={form} scale={0.78} />
@@ -75,7 +78,7 @@ export default function Landing() {
               <PhonePreview f={form} />
             </div>
           </div>
-          <div className="absolute bottom-12 -left-6 rounded-card bg-white p-4 shadow-pop ring-1 ring-black/5 motion-safe:animate-[rise_400ms_ease-out_400ms_both]" aria-hidden>
+          <div className="absolute bottom-12 -left-6 rounded-card bg-white/90 p-4 shadow-pop ring-1 ring-black/5 backdrop-blur-md motion-safe:animate-[rise_400ms_ease-out_400ms_both]" aria-hidden>
             <p className="text-xs font-medium text-muted">Collected</p>
             <p className="mt-0.5 text-3xl font-semibold tracking-tight tabular-nums">€125</p>
             <Pill tone="ok" className="mt-2">+€25 just now</Pill>

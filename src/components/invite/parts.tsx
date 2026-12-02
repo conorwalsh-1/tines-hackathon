@@ -13,7 +13,7 @@ export function EventHeader({ event, organiser, highlight }: { event: Ev; organi
   const copy = themeCopy[event.theme];
   return (
     <header>
-      <ThemeArt theme={event.theme} className="h-[130px] sm:h-[180px]" />
+      <ThemeArt theme={event.theme} className="art-alive h-[130px] sm:h-[180px]" />
       <div className="px-5 pt-5">
         <p className="t-muted text-sm">{copy.kicker}</p>
         <h1 className="t-heading mt-1 text-[32px] leading-tight font-bold">{event.title}</h1>

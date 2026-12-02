@@ -154,6 +154,12 @@ export default function EventDashboard() {
                   <span className="truncate">
                     {day(view.event.starts_at)} · {view.event.venue_name}
                   </span>
+                  {!offline && (
+                    <span className="ml-1 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ok-bg px-2 py-0.5 text-[0.6875rem] font-semibold tracking-wider text-ok-ink uppercase">
+                      <span className="live-dot" aria-hidden />
+                      Live
+                    </span>
+                  )}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -224,7 +230,7 @@ export default function EventDashboard() {
       </main>
 
       {view && tab !== "Chase" && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(17,24,39,.06)] backdrop-blur lg:inset-x-auto lg:bottom-4 lg:left-1/2 lg:w-[min(768px,calc(100%-2rem))] lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:border-line lg:pb-0">
+        <div className="glass fixed inset-x-0 bottom-0 z-20 border-t border-line/70 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(17,24,39,.06)] lg:inset-x-auto lg:bottom-4 lg:left-1/2 lg:w-[min(768px,calc(100%-2rem))] lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:border-line lg:pb-0">
           <div className="mx-auto grid max-w-3xl grid-cols-[auto_auto_1fr] gap-2 px-4 py-2.5 lg:px-2.5">
             <button className={btnSecondary} onClick={() => setAdding(true)}>
               <UserPlus size={18} strokeWidth={2} aria-hidden />

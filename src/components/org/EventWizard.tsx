@@ -87,7 +87,10 @@ export function PhonePreview({ f, scale = 1 }: { f: Form; scale?: number }) {
   const v = draftView(f);
   return (
     <div style={{ width: 300 * scale, height: 600 * scale }} className="mx-auto">
-      <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }} className="h-[600px] w-[300px] overflow-hidden rounded-[44px] border-[10px] border-ink bg-ink shadow-[0_30px_60px_-20px_rgba(17,24,39,0.35),0_0_0_1px_rgba(17,24,39,0.08)]" aria-label="Invite preview" role="img">
+      <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }} className="relative h-[600px] w-[300px] overflow-hidden rounded-[44px] border-[10px] border-ink bg-ink shadow-[0_30px_60px_-20px_rgba(17,24,39,0.35),0_0_0_1px_rgba(17,24,39,0.08)]" aria-label="Invite preview" role="img">
+        {/* Dynamic-island pill and glass reflection (decorative). */}
+        <span aria-hidden className="absolute top-2 left-1/2 z-20 h-[22px] w-[88px] -translate-x-1/2 rounded-full bg-ink" />
+        <span aria-hidden className="pointer-events-none absolute inset-0 z-20 rounded-[34px] bg-[linear-gradient(115deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.04)_28%,transparent_42%)]" />
         <div key={f.theme} style={themeVars(f.theme)} className="themed h-full overflow-hidden rounded-[34px] select-none motion-safe:animate-[fade_200ms_ease-out]" inert>
           <div className="origin-top-left scale-[0.718]" style={{ width: 390 }}>
             <div className="space-y-5">

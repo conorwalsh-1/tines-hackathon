@@ -49,8 +49,8 @@ export function StatTiles({ view, onFilter }: { view: DashboardView; onFilter: (
   const total = s.collected_cents + s.owed_cents;
   const pct = total ? Math.min(100, (s.collected_cents / total) * 100) : 0;
   return (
-    <div className="grid grid-cols-3 gap-3 lg:grid-cols-5">
-      <div className={`${tile} col-span-3 transition-shadow duration-300 lg:col-span-2 ${collected.delta ? "ring-2 ring-ok/30" : ""}`} aria-live="polite">
+    <div className="stagger grid grid-cols-3 gap-3 lg:grid-cols-5">
+      <div className={`${tile} hero-tile col-span-3 transition-shadow duration-300 lg:col-span-2 ${collected.delta ? "ring-2 ring-ok/30" : ""}`} aria-live="polite">
         <div className="flex w-full items-center gap-2">
           <p className={tileLabel}>Collected</p>
           {collected.delta && (
@@ -156,7 +156,7 @@ export function Attention({ view, onNudge, onCash, onSend, onSeeAll, onAddGuests
           </p>
         </div>
       ) : (
-        <ul className={`${card} divide-y divide-line-soft overflow-hidden`}>
+        <ul className={`${card} card-hi stagger divide-y divide-line-soft overflow-hidden`}>
           {rows.slice(0, 6).map(({ g, reason, kind }) => {
             const { Icon, cls } = CHIP[kind];
             return (

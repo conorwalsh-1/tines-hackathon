@@ -198,7 +198,7 @@ export function InviteClient({ token }: { token: string }) {
   const full = event.capacity != null && view.going != null && view.going.length >= event.capacity && guest.rsvp !== "yes";
 
   return (
-    <div style={themeVars(event.theme)} className="themed min-h-dvh">
+    <div style={themeVars(event.theme)} className="themed theme-wash min-h-dvh">
       <main className="mx-auto max-w-lg space-y-6 pb-4">
         {banner && (
           <div role="status" className="flex items-center justify-between gap-3 px-5 py-3 font-medium" style={{ background: event.theme === "black_tie" ? "var(--t-surface)" : "var(--t-secondary)", color: event.theme === "black_tie" ? "var(--t-text)" : (themes[event.theme].onSecondary ?? "var(--t-text)") }}>

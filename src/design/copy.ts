@@ -7,7 +7,7 @@ export type ThemeCopy = {
   kicker: string; rsvpQuestion: (first: string) => string; yes: string; maybe: string; no: string; paidBadge: string;
   /** Status card heading per RSVP. */
   statusGoing: string; statusMaybe: string; statusNo: string;
-  /** Payment prompt on the status card and the Pay step. */
+  /** Hint under the status card's "€25 to go" line. The amount is already shown above, so it's not repeated (the `amount` param is kept for compatibility). */
   owesLine: (amount: string, organiser: string) => string;
   cashLine: (amount: string, organiser: string) => string;
   /** Pay step heading and button. */
@@ -30,7 +30,7 @@ export const themeCopy: Record<Theme, ThemeCopy> = {
   christmas: {
     kicker: "You're invited to", rsvpQuestion: f => `Can you make it, ${f}?`, yes: "I'm in 🎄", maybe: "Maybe", no: "Can't make it", paidBadge: "Paid ✓",
     statusGoing: "You're going 🎄", statusMaybe: "Maybe", statusNo: "Not going",
-    owesLine: (a, o) => `${a} to go. Pay now or tell ${o} you'll bring cash.`,
+    owesLine: (_a, o) => `Pay now or tell ${o} you'll bring cash.`,
     cashLine: (a, o) => `Bring ${a} on the night. ${o} will tick you off.`,
     payHeading: "Your ticket", payButton: a => `Pay ${a} now`, cashButton: "I'll bring cash",
     paidHeadline: "You're paid up! 🎄",
@@ -43,7 +43,7 @@ export const themeCopy: Record<Theme, ThemeCopy> = {
   black_tie: {
     kicker: "The pleasure of your company is requested at", rsvpQuestion: f => `Will you attend, ${f}?`, yes: "Accept", maybe: "Tentative", no: "Regretfully decline", paidBadge: "Paid",
     statusGoing: "You are attending", statusMaybe: "Tentative", statusNo: "Declined with regret",
-    owesLine: (a, o) => `Your contribution of ${a} is outstanding. Pay online, or let ${o} know you will settle in cash.`,
+    owesLine: (_a, o) => `Kindly pay online, or let ${o} know you will settle in cash.`,
     cashLine: (a, o) => `Please bring ${a} on the evening. ${o} will record it.`,
     payHeading: "Your place", payButton: a => `Pay ${a}`, cashButton: "I will pay in cash",
     paidHeadline: "Payment received",
@@ -56,7 +56,7 @@ export const themeCopy: Record<Theme, ThemeCopy> = {
   wedding: {
     kicker: "Please join us for", rsvpQuestion: f => `Will you celebrate with us, ${f}?`, yes: "Joyfully accept", maybe: "Not sure yet", no: "Sadly can't", paidBadge: "Paid ✓",
     statusGoing: "You're celebrating with us", statusMaybe: "Not sure yet", statusNo: "Sadly can't make it",
-    owesLine: (a, o) => `${a} to go. Pay online, or let ${o} know you'll bring cash.`,
+    owesLine: (_a, o) => `Pay online, or let ${o} know you'll bring cash.`,
     cashLine: (a, o) => `Bring ${a} on the day. ${o} will tick you off.`,
     payHeading: "Your place", payButton: a => `Pay ${a}`, cashButton: "I'll bring cash",
     paidHeadline: "Thank you, you're all set",
@@ -69,7 +69,7 @@ export const themeCopy: Record<Theme, ThemeCopy> = {
   birthday: {
     kicker: "You're invited to", rsvpQuestion: f => `You coming, ${f}?`, yes: "I'm in 🎉", maybe: "Maybe", no: "Can't make it", paidBadge: "Paid ✓",
     statusGoing: "You're in! 🎉", statusMaybe: "Maybe", statusNo: "Can't make it",
-    owesLine: (a, o) => `${a} to go. Pay now or tell ${o} you'll bring cash.`,
+    owesLine: (_a, o) => `Pay now or tell ${o} you'll bring cash.`,
     cashLine: (a, o) => `Bring ${a} on the night. ${o} will tick you off.`,
     payHeading: "Your ticket", payButton: a => `Pay ${a} now`, cashButton: "I'll bring cash",
     paidHeadline: "You're paid up! 🎉",

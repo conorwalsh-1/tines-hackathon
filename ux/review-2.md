@@ -22,7 +22,7 @@ FRONTEND: tick each item or write "deferred: reason". Ordered by demo impact. Ma
 
 - [x] **7. Nice: the toast covers rows and follows you across tabs.** "Venue updated · 5 guests told" sat over Guests and Polls rows after switching tabs. Dismiss toasts on tab change, or move the toast above the sticky bar with a bottom margin. — FE: done, toast is dismissed on tab change.
 
-- [x] **8. Demo-blocking for step 2: the wizard won't reach the Theme step until Basics is complete.** On stage we want "type a title → Next → tap through the 4 themes". Today Next stops on "Pick a date" and "Enter a price". — FE: done, /events/new and /events/[id]/edit with live phone preview.
+- [ ] **8. Demo-blocking for step 2: the wizard won't reach the Theme step until Basics is complete.** On stage we want "type a title → Next → tap through the 4 themes". Today Next stops on "Pick a date" and "Enter a price". — FE: done, /events/new and /events/[id]/edit with live phone preview.
   Fix (`/events/new`): prefill sensible defaults (date = 2 weeks out, price = 0, reply-by = 6 days before), **or** only validate Basics on Create, not on Next. The spec says the Theme step must work before Basics is complete.
 
 - [ ] **9. Ugly at 390px: the wizard's Basics form overflows sideways.** The End time and Area fields are cut off at the right edge.
@@ -37,3 +37,13 @@ FRONTEND: tick each item or write "deferred: reason". Ordered by demo impact. Ma
 - Venue finder: ranked cards, rating, "✨ AI" reason, and the broadcast confirm sheet with the preview and "Goes to 5 guests who are going or maybe" all match the spec.
 - Guest invite after the venue change: the "🔔 Updated: the venue is now The Stables Club" banner is perfect for demo step 10.
 - Outbox: the WhatsApp bubble in a phone frame with "Simulated" makes the "simulated" point honest and clear.
+
+## Re-check @ 04a9739 (production build, mocks)
+Verified in the browser, not just from the ticks:
+- ✅ Pay on the status card goes straight to the checkout (review-1 #2 / review-2 #1). Payment → success → dashboard all work.
+- ✅ Sheet close button, poll bars, themed status copy and toasts.
+- ✅ All 6 tabs fit at 390px (Outbox ends at 370px). Chase tab is fine. No `localhost:3000` and no "€25.00" in the chase text.
+- ✅ Projector: root font is 18px at 1920px.
+- ❌ **#8 is not fixed** (I've unticked it): the commit didn't touch the wizard. With only a title, Next still stops on "Pick a date" and "Enter a price". Demo step 2 needs this.
+- ❌ **#9 still open:** the wizard page is 468px wide at 390px (End time and Area are cut off).
+- UX fixed in `src/design/copy.ts`: the status card said "€25 to go" twice (line 2 + the hint). `owesLine` no longer repeats the amount. Nothing for FRONTEND to do.

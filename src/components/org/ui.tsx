@@ -2,6 +2,7 @@
 import type { Channel, Guest } from "@/contracts/types";
 import { Sheet } from "@/components/ui/Sheet";
 import { money } from "@/lib/format";
+import { Mail, MessageCircle, MessageSquare, type LucideIcon } from "lucide-react";
 
 // Shared organiser UI. Colours/radii/shadows come from the @theme tokens in globals.css (ink, muted, line, subtle, primary, ok/warn/danger…).
 export const btn =
@@ -37,7 +38,12 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md"
   return <span aria-hidden className={`grid shrink-0 place-items-center rounded-full font-semibold ${size === "sm" ? "h-7 w-7 text-[11px]" : "h-9 w-9 text-xs"} ${AVATAR_BG[i]}`}>{initials}</span>;
 }
 
-export const CHANNEL_ICON: Record<Channel, string> = { email: "✉", sms: "💬", whatsapp: "🟢" };
+export const CHANNEL_ICON: Record<Channel, string> = { email: "✉", sms: "💬", whatsapp: "🟢" }; // legacy text glyphs; prefer <ChannelIcon/>
+export const CHANNEL_LUCIDE: Record<Channel, LucideIcon> = { email: Mail, sms: MessageSquare, whatsapp: MessageCircle };
+export function ChannelIcon({ channel, size = 16, className = "" }: { channel: Channel; size?: number; className?: string }) {
+  const I = CHANNEL_LUCIDE[channel];
+  return <I size={size} strokeWidth={2} aria-hidden className={`shrink-0 ${channel === "whatsapp" ? "text-[#1DA851]" : "text-muted"} ${className}`} />;
+}
 export const CHANNEL_LABEL: Record<Channel, string> = { email: "Email", sms: "SMS", whatsapp: "WhatsApp" };
 
 export function Label({ text, children }: { text: string; children: React.ReactNode }) {
@@ -64,7 +70,7 @@ export function guestStatus(g: Guest, all: Guest[]): { rsvp: string; pay: string
   return { rsvp: "✓ Going", pay, tone: g.payment_status === "unpaid" ? "warn" : "ok" };
 }
 
-export const toneCls = { ok: "text-[#15803D]", warn: "text-[#B45309]", muted: "text-[#6B7280]", danger: "text-[#B91C1C]" };
+export const toneCls = { ok: "text-ok", warn: "text-warn", muted: "text-muted", danger: "text-danger" };
 
 export function ConfirmSheet({ open, title, body, confirm, onConfirm, onClose, busy, extra }: { open: boolean; title: string; body?: React.ReactNode; confirm: string; onConfirm: () => void; onClose: () => void; busy?: boolean; extra?: React.ReactNode }) {
   return (
@@ -86,8 +92,18 @@ export function ConfirmSheet({ open, title, body, confirm, onConfirm, onClose, b
   );
 }
 
-export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border border-dashed border-[#D1D5DB] p-6 text-center text-[#6B7280]">{children}</p>;
+export function Empty({ children, icon: Icon, action }: { children: React.ReactNode; icon?: LucideIcon; action?: React.ReactNode }) {
+  return (
+    <div className={`${card} flex flex-col items-center gap-3 px-6 py-8 text-center`}>
+      {Icon && (
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-subtle text-muted" aria-hidden>
+          <Icon size={22} strokeWidth={1.75} />
+        </span>
+      )}
+      <p className="max-w-xs text-sm text-muted-strong">{children}</p>
+      {action}
+    </div>
+  );
 }
 
 export function ErrorCard({ text, retry }: { text: string; retry: () => void }) {

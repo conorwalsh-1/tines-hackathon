@@ -17,7 +17,10 @@ Checked every text/background pair in the SHARED §9 v0 tokens. AA = 4.5:1 body 
 - On `secondary` or `accent` backgrounds use `text`, never white (birthday pink + white fails).
 - appUi `muted` passes only on `bg`/`surface`. Don't put muted text on grey chips; use `text` there.
 
-## Planned tokens.ts v1 (additive, once the scaffold lands)
-- `brand.name` → `"headCount"` (the team's product name).
-- Optional per-theme `onSecondary` / `onAccent` (= `text`) so components don't guess.
-- `space` scale (4, 8, 12, 16, 24, 32, 48) and `type` scale (12, 14, 16, 20, 24, 32, 40) and `shadow` (`sm`, `md`) in `appUi`.
+## tokens.ts v1 (shipped, additive)
+- `brand.name` = "headCount", plus `brand.sub`.
+- Optional per-theme `onSecondary` / `onAccent` (all ≥ 5.9:1) and `headingMinPx` (decorative heading fonts only at or above this size).
+- `appUi`: `space`, `type` and `shadow` scales, `tapMin`, `maxWidth`, `status` (icon + colour per payment/RSVP state) and `bubbles` (Outbox SMS/WhatsApp colours).
+
+## copy.ts v1 (shipped, additive)
+Exported `ThemeCopy` type. New keys per theme: status headings, `owesLine`, `cashLine`, pay heading/buttons, `paidHeadline`, `confirmLine`, `nextLine`, `updatedBanner`, `goingTitle`/`goingEmpty`, `pollHint`.

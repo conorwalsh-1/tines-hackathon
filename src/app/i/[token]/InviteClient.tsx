@@ -213,9 +213,9 @@ export function InviteClient({ token }: { token: string }) {
 
   return (
     <div style={themeVars(event.theme)} className="themed theme-wash min-h-dvh">
-      <main className="mx-auto max-w-lg space-y-6 pb-4">
+      <main className="mx-auto max-w-lg space-y-5 px-3 pt-3 pb-4 sm:pt-6">
         {banner && (
-          <div role="status" className="flex items-center justify-between gap-3 px-5 py-3 font-medium" style={{ background: event.theme === "black_tie" ? "var(--t-surface)" : "var(--t-secondary)", color: event.theme === "black_tie" ? "var(--t-text)" : (themes[event.theme].onSecondary ?? "var(--t-text)") }}>
+          <div role="status" className="flex items-center justify-between gap-3 rounded-2xl px-5 py-3 font-medium shadow-sm" style={{ background: event.theme === "black_tie" ? "var(--t-surface)" : "var(--t-secondary)", color: event.theme === "black_tie" ? "var(--t-text)" : (themes[event.theme].onSecondary ?? "var(--t-text)") }}>
             <span>
               <span aria-hidden>🔔 </span>
               {banner}
@@ -225,7 +225,12 @@ export function InviteClient({ token }: { token: string }) {
             </button>
           </div>
         )}
-        <EventHeader event={event} organiser={view.organiser_name} highlight={highlight} />
+        <section className="paper group-panel flush" aria-label="Event details">
+          <EventHeader event={event} organiser={view.organiser_name} highlight={highlight} />
+          <div className="mt-5">
+            <Description text={event.description} />
+          </div>
+        </section>
         {responded ? (
           <StatusCard
             view={view}
@@ -237,13 +242,18 @@ export function InviteClient({ token }: { token: string }) {
             onCalendar={calendar}
           />
         ) : (
-          <RsvpButtons event={event} guest={guest} onPick={pick} full={full} disabledReason={closed ? `RSVPs closed on ${day(event.rsvp_deadline)}. Message ${view.organiser_name} to change your reply.` : undefined} />
+          <section className="paper group-panel flush-x">
+            <RsvpButtons event={event} guest={guest} onPick={pick} full={full} disabledReason={closed ? `RSVPs closed on ${day(event.rsvp_deadline)}. Message ${view.organiser_name} to change your reply.` : undefined} />
+          </section>
         )}
-        <Description text={event.description} />
-        {view.polls.map((p) => (
-          <PollCard key={p.poll_id} poll={p} hint={themeCopy[event.theme].pollHint} onToggle={(o) => vote(p.poll_id, o)} />
-        ))}
-        <GoingList going={view.going} theme={event.theme} />
+        {(view.polls.length > 0 || view.going) && (
+          <section className="paper group-panel flush-x space-y-5" aria-label="The group">
+            {view.polls.map((p) => (
+              <PollCard key={p.poll_id} poll={p} hint={themeCopy[event.theme].pollHint} onToggle={(o) => vote(p.poll_id, o)} />
+            ))}
+            <GoingList going={view.going} theme={event.theme} />
+          </section>
+        )}
         <Footer />
       </main>
 

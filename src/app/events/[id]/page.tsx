@@ -135,7 +135,7 @@ export default function EventDashboard() {
           ...(view ? [{ label: "Delete event", icon: Trash2, danger: true, onClick: () => setDeleting(true) }] : []),
         ]}
       />
-      <main className="mx-auto max-w-3xl space-y-5 p-4">
+      <main className="mx-auto max-w-3xl space-y-5 p-3 sm:p-4">
         {!view ? (
           <div className="space-y-4" aria-busy="true">
             <div className="skeleton h-7 w-2/3" />
@@ -146,6 +146,7 @@ export default function EventDashboard() {
           </div>
         ) : (
           <>
+            <section className="paper group-panel space-y-5" aria-label="Event summary">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h1 className={h1Cls}>
@@ -180,7 +181,9 @@ export default function EventDashboard() {
             </div>
 
             <StatTiles view={view} onFilter={(f) => { setFilter(f); setTab("Guests"); }} />
+            </section>
 
+            <section className="paper group-panel space-y-4" aria-label="Manage guests">
             <nav aria-label="Dashboard sections">
               <div className="scroll-fade flex gap-5 overflow-x-auto border-b border-line" role="tablist">
                 {TABS.map((x) => {
@@ -228,6 +231,7 @@ export default function EventDashboard() {
             {tab === "Chase" && <ChaseTab eventId={view.event.event_id} preselect={nudge} onSent={() => { setOutboxKey((k) => k + 1); load(); }} />}
             {tab === "Outbox" && <OutboxTab eventId={view.event.event_id} refreshKey={outboxKey} />}
             </div>
+            </section>
           </>
         )}
       </main>

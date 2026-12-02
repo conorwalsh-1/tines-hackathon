@@ -86,7 +86,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="mt-20" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-label="Invite themes">
+      <section className="paper group-panel mx-auto mt-20 max-w-4xl" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-label="Invite themes">
         <p className={overline}>Pick a vibe</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {THEMES.map((t, n) => (
@@ -110,7 +110,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="mt-16 grid gap-8 sm:grid-cols-3" aria-label="How it works">
+      <section className="paper group-panel mx-auto mt-8 grid max-w-4xl gap-8 sm:grid-cols-3" aria-label="How it works">
         {STEPS.map(({ icon: Icon, title, text }) => (
           <div key={title} className="flex items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-subtle text-ink-2" aria-hidden>

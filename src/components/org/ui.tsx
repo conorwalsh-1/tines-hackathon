@@ -13,7 +13,7 @@ export const btnSuccess = `${btn} bg-white text-ok ring-1 ring-ok/40 shadow-card
 export const btnGhost = `${btn} text-ink hover:bg-subtle`;
 /** Compact row action: 36px visual, 44px hit area. */
 export const btnRow = "relative inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium text-ink ring-1 ring-black/10 shadow-card transition-[background-color,transform] duration-150 ease-out hover:bg-subtle active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary after:absolute after:-inset-1 after:content-['']";
-export const card = "rounded-card bg-white ring-1 ring-black/[0.06] shadow-card";
+export const card = "paper rounded-card bg-white ring-1 ring-black/[0.06] shadow-card";
 export const inputCls =
   "min-h-11 w-full min-w-0 rounded-control border border-line-strong bg-white px-3 text-ink transition-[border-color,box-shadow] duration-150 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20";
 /** Page title, section heading (h2), overline label. */

@@ -1,5 +1,6 @@
 "use client";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useParams } from "@/lib/params";
 import { useCallback, useEffect, useState } from "react";
 import type { Event } from "@/contracts/types";
 import { orgApi } from "@/lib/api";

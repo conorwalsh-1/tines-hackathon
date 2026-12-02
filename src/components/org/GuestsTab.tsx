@@ -1,4 +1,5 @@
 "use client";
+import { BASE } from "@/lib/params";
 import { useState } from "react";
 import type { DashboardView, Guest, OrgActions } from "@/contracts/types";
 import { orgApi } from "@/lib/api";
@@ -124,7 +125,7 @@ export function GuestsTab({ view, filter, setFilter, onAdd, onSend, onCash }: { 
               >
                 Copy invite link
               </button>
-              <a className={btnSecondary} href={`/i/${open.token}`} target="_blank" rel="noreferrer">
+              <a className={btnSecondary} href={`${BASE}/i/${open.token}`} target="_blank" rel="noreferrer">
                 Open their invite ↗
               </a>
               {open.rsvp === "yes" && open.payment_status === "unpaid" && (

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useParams } from "@/lib/params";
 import { useCallback, useEffect, useState } from "react";
 import type { DashboardView, Guest, VenueSuggestion } from "@/contracts/types";
 import { themes } from "@/design/tokens";

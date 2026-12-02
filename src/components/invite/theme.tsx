@@ -2,6 +2,7 @@
 import type { CSSProperties } from "react";
 import type { Theme } from "@/contracts/types";
 import { themes } from "@/design/tokens";
+import { BASE } from "@/lib/params";
 
 export function themeVars(theme: Theme): CSSProperties {
   const t = themes[theme] ?? themes.christmas;
@@ -26,6 +27,6 @@ export function ThemeArt({ theme, className = "" }: { theme: Theme; className?: 
   if (!art) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={art} alt="" className={`w-full object-cover ${className}`} onError={(e) => (e.currentTarget.style.display = "none")} />
+    <img src={art.startsWith("/") ? `${BASE}${art}` : art} alt="" className={`w-full object-cover ${className}`} onError={(e) => (e.currentTarget.style.display = "none")} />
   );
 }

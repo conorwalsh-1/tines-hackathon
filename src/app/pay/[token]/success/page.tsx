@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useParams } from "@/lib/params";
 import { Suspense, useEffect, useRef, useState } from "react";
 import type { InviteView } from "@/contracts/types";
 import { themeCopy } from "@/design/copy";

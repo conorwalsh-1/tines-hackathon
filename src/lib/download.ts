@@ -16,7 +16,9 @@ export async function downloadCalendar(token: string): Promise<boolean> {
 export function localPath(url: string) {
   try {
     const u = new URL(url, window.location.origin);
-    return u.pathname + u.search;
+    const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    const path = base && u.pathname.startsWith(base) ? u.pathname.slice(base.length) || "/" : u.pathname;
+    return path + u.search; // router.push adds basePath itself
   } catch {
     return url;
   }

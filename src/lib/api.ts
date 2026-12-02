@@ -2,6 +2,7 @@
 // Typed browser client for our /api/* proxy routes (SHARED §7).
 import { useEffect, useRef, useState } from "react";
 import type { ApiResult, GuestActions, OrgActions } from "@/contracts/types";
+import { BASE } from "@/lib/params";
 
 async function call<T>(path: string, action: string, data: unknown): Promise<ApiResult<T>> {
   try {
@@ -13,9 +14,9 @@ async function call<T>(path: string, action: string, data: unknown): Promise<Api
   }
 }
 
-export const guestApi = <A extends keyof GuestActions>(action: A, data: GuestActions[A]["in"]) => call<GuestActions[A]["out"]>("/api/guest", action, data);
-export const orgApi = <A extends keyof OrgActions>(action: A, data: OrgActions[A]["in"]) => call<OrgActions[A]["out"]>("/api/org", action, data);
-export const logout = () => call<Record<string, never>>("/api/org", "logout", {});
+export const guestApi = <A extends keyof GuestActions>(action: A, data: GuestActions[A]["in"]) => call<GuestActions[A]["out"]>(`${BASE}/api/guest`, action, data);
+export const orgApi = <A extends keyof OrgActions>(action: A, data: OrgActions[A]["in"]) => call<OrgActions[A]["out"]>(`${BASE}/api/org`, action, data);
+export const logout = () => call<Record<string, never>>(`${BASE}/api/org`, "logout", {});
 
 /** Poll an async action every intervalMs until `until(data)` is true, or it errors. Pass fn=null to stop. */
 export function usePoll<T>(fn: (() => Promise<ApiResult<T>>) | null, opts: { intervalMs?: number; until: (d: T) => boolean }) {

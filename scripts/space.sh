@@ -28,6 +28,7 @@ case "${1:-}" in
   pull)
     git fetch -q "$REMOTE" main
     rm -rf space && mkdir space && git archive FETCH_HEAD | tar -x -C space
+    rm -rf "space/headCount API/Web/site"   # build output, made at push time
     [ -f "$IDS" ] && swap space strip
     echo "space/ now matches 3B main. Review with git status, then commit." ;;
   push)
@@ -41,6 +42,7 @@ case "${1:-}" in
     tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
     git archive HEAD:space | tar -x -C "$tmp"
     swap "$tmp" fill
+    [ -d "$tmp/headCount API/Web" ] && scripts/build-web.sh "$tmp/headCount API/Web/site"
     if grep -rq --include=config.toml "__EXTERNAL_ID_" "$tmp"; then echo "Unfilled external_id placeholder; add it to $IDS." >&2; exit 1; fi
     tree=$(GIT_INDEX_FILE="$tmp.idx" bash -c 'git --work-tree="$1" add -A . && git write-tree' _ "$tmp"); rm -f "$tmp.idx"
     parent=$(git ls-remote "$REMOTE" "refs/heads/$branch" | cut -f1)

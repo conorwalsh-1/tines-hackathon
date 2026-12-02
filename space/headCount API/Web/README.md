@@ -1,1 +1,1 @@
-**Web** serves the headCount web app (static export) and its `/api/guest` + `/api/org` endpoints in-process.
+**Web** serves the headCount web app (Next.js static export, built into `site/` by `scripts/build-web.sh` at push time) and answers its `/api/guest` and `/api/org` calls in-process with the shared backend code, keeping the organiser session in an httpOnly cookie. Admin actions are blocked here. Route `/app` (`webpage`, `route_auth = "public"`: guests open invite links without signing in).

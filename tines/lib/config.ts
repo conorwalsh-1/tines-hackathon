@@ -8,6 +8,10 @@ const ENV_ONLY = new Set(["APP_URL", "HEADCOUNT_API_SECRET", "HEADCOUNT_ADMIN_SE
 
 let file: Record<string, string> = {};
 
+// Where the web app is hosted (the Web step on 3B). Links in every message use it; APP_URL in 3B env overrides.
+export const DEFAULT_APP_URL = "https://general--smooth-maize.3b.run/app";
+export const appUrl = () => (process.env.APP_URL || DEFAULT_APP_URL).replace(/\/$/, "");
+
 export async function loadConfig(): Promise<void> {
   const f = Bun.file(`${ROOT}/config.json`);
   file = (await f.exists()) ? await f.json().catch(() => ({})) : {};

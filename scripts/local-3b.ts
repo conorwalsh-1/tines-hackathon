@@ -10,7 +10,7 @@ const steps: Record<string, string> = {
   "/headcount-notify": "space/headCount Notifications/Send notification",
 };
 const prefixes: Record<string, string> = { "/app": "space/headCount API/Web" }; // webpage routes own their sub-paths
-const env = { ...process.env, HEADCOUNT_DATA_DIR: process.env.HEADCOUNT_DATA_DIR ?? resolve(root, ".local-3b") };
+const env = { APP_URL: `http://localhost:${process.env.PORT ?? 8787}/app`, ...process.env, HEADCOUNT_DATA_DIR: process.env.HEADCOUNT_DATA_DIR ?? resolve(root, ".local-3b") };
 const port = Number(process.env.PORT ?? 8787);
 
 Bun.serve({

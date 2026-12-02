@@ -27,8 +27,6 @@ const sendJson = (data: unknown, extra: Record<string, string> = {}) =>
   send(200, JSON.stringify(data), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra });
 
 const req = await parseRequest();
-// Links in invites/emails point back at this page unless APP_URL is set in 3B.
-if (!process.env.APP_URL && req.headers["host"]) process.env.APP_URL = `https://${req.headers["host"]}${BASE}`;
 // 3B may or may not strip the route prefix (and a branch-preview prefix); handle both.
 let path = req.path.replace(/^\/__3b\/branch\/[^/]+/, "");
 if (path === BASE || path.startsWith(`${BASE}/`)) path = path.slice(BASE.length);

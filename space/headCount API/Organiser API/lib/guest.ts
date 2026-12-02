@@ -2,7 +2,7 @@
 import type { Channel, GroupMember, InviteView, PaymentMethod, StripeCheckoutCompleted } from "./types";
 import type { EventRec, GuestRec, OrganiserRec, PaymentRec, PollRec, VoteRec } from "./model";
 import { get, list, put } from "./store";
-import { amountFor, fail, firstName, newId, now, pollView } from "./rules";
+import { amountFor, euros, fail, firstName, newId, now, pollView } from "./rules";
 import { notify, payUrl } from "./messaging";
 
 type Data = Record<string, any>;
@@ -120,7 +120,7 @@ async function completePayment(d: Data) {
     await put("guests", id, { ...g, payment_status: "paid_online", payment_method: "online", paid_by_guest_id: id === payer.guest_id ? null : payer.guest_id });
   }
   await put("payments", p.payment_session_id, { ...p, status: "completed", stripe_session_id: obj!.id ?? null, completed_at: now() });
-  await notify({ event, guest: payer, type: "payment_receipt", vars: { amount_pretty: `€${(p.amount_cents / 100).toFixed(p.amount_cents % 100 ? 2 : 0)}` } });
+  await notify({ event, guest: payer, type: "payment_receipt", vars: { amount_pretty: euros(p.amount_cents) } });
   return { payment_id: p.payment_id, covered_guest_ids: p.covered_guest_ids };
 }
 

@@ -4,11 +4,10 @@ import type { Channel, MessageType } from "./types";
 import type { EventRec, GuestRec, MessageRec, OrganiserRec } from "./model";
 import { get, put } from "./store";
 import { chooseChannel, euros, firstName, newId, now, prettyDate, prettyTime } from "./rules";
-import { setting } from "./config";
+import { appUrl, setting } from "./config";
 
 export type Vars = Record<string, string>;
 
-const appUrl = () => (setting("APP_URL") ?? "http://localhost:3000").replace(/\/$/, "");
 export const inviteUrl = (token: string) => `${appUrl()}/i/${token}`;
 export const payUrl = (token: string, ps: string) => `${appUrl()}/pay/${token}?s=${ps}`;
 

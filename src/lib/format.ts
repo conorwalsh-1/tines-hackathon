@@ -1,10 +1,10 @@
 // Money in EUR (en-IE) and dates in Europe/Dublin.
 const TZ = "Europe/Dublin";
 const eurExact = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
-const eurShort = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const eurWhole = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
-/** €25 or €25.50 */
-export const money = (cents: number) => eurShort.format(cents / 100);
+/** €25 or €25.50 (never €25.5) */
+export const money = (cents: number) => (cents % 100 ? eurExact : eurWhole).format(cents / 100);
 /** €25.00 */
 export const moneyExact = (cents: number) => eurExact.format(cents / 100);
 

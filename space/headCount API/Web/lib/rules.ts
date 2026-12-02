@@ -49,9 +49,12 @@ export function chooseChannel(g: Pick<GuestRec, "preferred_channel" | "channel_c
 }
 
 const TZ = "Europe/Dublin";
-export const prettyDate = (iso: string) => new Date(iso).toLocaleDateString("en-IE", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
+export const prettyDate = (iso: string) => new Date(iso).toLocaleDateString("en-IE", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 export const prettyTime = (iso: string) => new Date(iso).toLocaleTimeString("en-IE", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }).replace(" ", "").toLowerCase();
-export const euros = (cents: number) => `€${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
+// Same as the frontend's money(): whole euros unless there are cents (€25, €25.50, €1,250).
+const EUR0 = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const EUR2 = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
+export const euros = (cents: number) => (cents % 100 ? EUR2 : EUR0).format(cents / 100);
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?[0-9 ()-]{7,20}$/;

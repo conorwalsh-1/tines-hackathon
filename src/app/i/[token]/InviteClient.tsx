@@ -95,6 +95,9 @@ export function InviteClient({ token }: { token: string }) {
       if (r.status === 409) load(true);
       return;
     }
+    try {
+      sessionStorage.setItem(`pay_${r.data.payment_session_id}`, JSON.stringify(r.data));
+    } catch {}
     router.push(localPath(r.data.pay_url));
   };
 

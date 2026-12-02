@@ -20,6 +20,8 @@ const eslintConfig = [
       "next-env.d.ts",
       "space/**",
       "scripts/**",
+      "tines/**",
+      "seed/**",
     ],
   },
 ];

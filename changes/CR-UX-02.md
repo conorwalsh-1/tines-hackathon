@@ -1,6 +1,6 @@
 # CR-UX-02 — Delete an event
 From: UX   To: BACKEND, FRONTEND   Type: additive
-Status: done (built by UX with the team's OK: contract, mocks, UI, tines/lib, contract test; synced into space/. Not yet deployed to 3B: BACKEND runs `scripts/space.sh push main --live`)
+Status: done — deployed to 3B by BACKEND (contract test passes, incl. delete_event: notified 1, old link 410, gone from list)
 Need: organisers can't remove test, duplicate or cancelled events (the team asked for this). Flow, copy and states: `ux/screens/delete-event.md`.
 Contract change (applied to `contracts/types.ts` and mirrored in `tines/lib/types.ts`):
 ```ts

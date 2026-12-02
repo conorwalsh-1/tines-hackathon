@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { InviteView } from "@/contracts/types";
-import { brand } from "@/design/tokens";
+import { brand, themes } from "@/design/tokens";
 import { guestApi } from "@/lib/api";
 import { downloadCalendar, localPath } from "@/lib/download";
 import { day } from "@/lib/format";
@@ -172,7 +172,7 @@ export function InviteClient({ token }: { token: string }) {
     <div style={themeVars(event.theme)} className="themed min-h-dvh">
       <main className="mx-auto max-w-lg space-y-6 pb-4">
         {banner && (
-          <div role="status" className="flex items-center justify-between gap-3 px-5 py-3 font-medium" style={{ background: event.theme === "black_tie" ? "var(--t-surface)" : "var(--t-secondary)", color: event.theme === "black_tie" ? "var(--t-text)" : "#fff" }}>
+          <div role="status" className="flex items-center justify-between gap-3 px-5 py-3 font-medium" style={{ background: event.theme === "black_tie" ? "var(--t-surface)" : "var(--t-secondary)", color: event.theme === "black_tie" ? "var(--t-text)" : (themes[event.theme].onSecondary ?? "var(--t-text)") }}>
             <span>
               <span aria-hidden>🔔 </span>
               {banner}

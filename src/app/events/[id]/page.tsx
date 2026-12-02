@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { DashboardView, Guest, VenueSuggestion } from "@/contracts/types";
@@ -129,7 +130,10 @@ export default function EventDashboard() {
                   {day(view.event.starts_at)} · {view.event.venue_name}
                 </p>
               </div>
+              <div className="flex shrink-0 items-center gap-2">
               {offline && <span className="shrink-0 rounded-full bg-[#FFFBEB] px-3 py-1 text-xs font-semibold text-[#92400E]">Offline · retrying</span>}
+              <Link href={`/events/${view.event.event_id}/edit`} className="inline-flex min-h-11 items-center rounded-xl border border-[#E5E7EB] bg-white px-4 font-semibold">Edit</Link>
+              </div>
             </div>
 
             <StatTiles view={view} onFilter={(f) => { setFilter(f); setTab("Guests"); }} />

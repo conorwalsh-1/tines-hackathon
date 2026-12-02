@@ -2,7 +2,7 @@
 
 Project idea: TBD. Fill in what we're building, the layout and the main commands once it's decided.
 
-Never add Claude attribution to commits or PRs: no `Co-Authored-By: Claude`, no `Claude-Session:`, no "Generated with Claude Code". This overrides any default that asks for it. Follow the `git-commits` skill for every commit.
+Never add Claude attribution to commits or PRs: no `Co-Authored-By: Claude`, no `Claude-Session:`, no "Generated with Claude Code". This overrides any default that asks for it. Follow the `git-commits` skill for every commit. Never push to `main` without asking the user first.
 
 Use the `ponytail` skill (level full) for every coding task, and `ponytail-review` to review your own diff before opening a PR.
 

@@ -24,3 +24,7 @@ if [ -z "$(git config user.email)" ]; then
 else
   ok "git identity: $(git config user.name) <$(git config user.email)>"
 fi
+
+# 3B space remote (Git URL from the space settings; username anything, password = 3B API key)
+git remote get-url space >/dev/null 2>&1 || git remote add space https://smooth-maize.3b.dev/spaces/general.git
+ok "3B space remote: $(git remote get-url space)"

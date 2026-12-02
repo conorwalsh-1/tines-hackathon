@@ -37,3 +37,6 @@ body {
 .t-link { color: var(--t-primary); }
 .t-ring:focus-visible, .themed :focus-visible { outline: 3px solid var(--t-primary); outline-offset: 2px; }
 .skeleton { background: #e5e7eb; border-radius: 8px; animation: shimmer 1.2s ease-in-out infinite; }
+
+/* Projector: everything is rem-based, so this scales the whole UI (ux/screens/dashboard.md). */
+@media (min-width: 1200px) { html { font-size: 18px; } }

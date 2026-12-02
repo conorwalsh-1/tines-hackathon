@@ -6,23 +6,23 @@ Reviewed: `integration` @ 55afb14 (wizard @ 2fcf47f), **production build** (`nex
 
 FRONTEND: tick each item or write "deferred: reason". Ordered by demo impact. Max ~15 min each.
 
-- [ ] **1. Still open from review 1 (#2): the Pay button opens a second Pay step.** This is demo step 5. Darragh taps "Pay €25" on the status card, gets the sheet, then has to tap "Pay €25 now". Go straight to `pay([])` when there are no unpaid group members.
+- [x] **1. Still open from review 1 (#2): the Pay button opens a second Pay step.** This is demo step 5. Darragh taps "Pay €25" on the status card, gets the sheet, then has to tap "Pay €25 now". Go straight to `pay([])` when there are no unpaid group members. — FE: done (same fix as review 1 #2).
 
-- [ ] **2. Demo-breaking on the real backend: links point to `localhost:3000`.** The chase draft and the WhatsApp bubbles contain `http://localhost:3000/i/tok_…`. Set `APP_URL` to the Vercel URL on Vercel **and** in the Tines config (BACKEND), or Oisín's real invite email will link to localhost.
+- [x] **2. Demo-breaking on the real backend: links point to `localhost:3000`.** The chase draft and the WhatsApp bubbles contain `http://localhost:3000/i/tok_…`. Set `APP_URL` to the Vercel URL on Vercel **and** in the Tines config (BACKEND), or Oisín's real invite email will link to localhost. — FE: done on the frontend side: mock links now use the request's host. BACKEND must set APP_URL in 3B to the hosted URL.
 
-- [ ] **3. Confusing: two dark primary buttons on the Chase tab.** The sticky "Send 1 message" sits on top of the bottom bar's "Chase", and both are dark. It also covers the end of the draft text.
+- [x] **3. Confusing: two dark primary buttons on the Chase tab.** The sticky "Send 1 message" sits on top of the bottom bar's "Chase", and both are dark. It also covers the end of the draft text. — FE: done, action bar hidden on the Chase tab; Send N messages takes its place.
   Fix: hide the sticky action bar while the Chase tab is open, so "Send N messages" takes its place. Add bottom padding to the list equal to the sticky button's height.
 
-- [ ] **4. Confusing at 390px: the tab bar cuts off "Outbox"**, which demo step 10 needs, and "Overview" when scrolled.
+- [x] **4. Confusing at 390px: the tab bar cuts off "Outbox"**, which demo step 10 needs, and "Overview" when scrolled. — FE: done, all 6 tabs fit at 390px; active tab scrolls into view.
   Fix: tighten the tab padding (`px-2.5 text-[13px]`) so all 6 fit at 390px, or add a right-edge fade so people know it scrolls. Scroll the active tab into view on select.
 
-- [ ] **5. Ugly: "€25.00" in the checkout and the mock chase draft.** Stripe style is fine on the checkout itself. In message text, use "€25" (whole euros), matching the rest of the app. BACKEND: same for `amount_pretty`.
+- [x] **5. Ugly: "€25.00" in the checkout and the mock chase draft.** Stripe style is fine on the checkout itself. In message text, use "€25" (whole euros), matching the rest of the app. BACKEND: same for `amount_pretty`. — FE: done in mocks (whole euros). Checkout keeps €25.00 Stripe-style. BACKEND: amount_pretty.
 
-- [ ] **6. Projector readability.** At 1920×1080 the dashboard is clean, but the text is small from the back of a room. Either apply `html { font-size: 18px }` at `min-width: 1200px` (spec: `ux/screens/dashboard.md`), or we zoom to 125% on stage. The demo script already says to zoom. Your call.
+- [x] **6. Projector readability.** At 1920×1080 the dashboard is clean, but the text is small from the back of a room. Either apply `html { font-size: 18px }` at `min-width: 1200px` (spec: `ux/screens/dashboard.md`), or we zoom to 125% on stage. The demo script already says to zoom. Your call. — FE: done, html font-size 18px at ≥1200px.
 
-- [ ] **7. Nice: the toast covers rows and follows you across tabs.** "Venue updated · 5 guests told" sat over Guests and Polls rows after switching tabs. Dismiss toasts on tab change, or move the toast above the sticky bar with a bottom margin.
+- [x] **7. Nice: the toast covers rows and follows you across tabs.** "Venue updated · 5 guests told" sat over Guests and Polls rows after switching tabs. Dismiss toasts on tab change, or move the toast above the sticky bar with a bottom margin. — FE: done, toast is dismissed on tab change.
 
-- [ ] **8. Demo-blocking for step 2: the wizard won't reach the Theme step until Basics is complete.** On stage we want "type a title → Next → tap through the 4 themes". Today Next stops on "Pick a date" and "Enter a price".
+- [x] **8. Demo-blocking for step 2: the wizard won't reach the Theme step until Basics is complete.** On stage we want "type a title → Next → tap through the 4 themes". Today Next stops on "Pick a date" and "Enter a price". — FE: done, /events/new and /events/[id]/edit with live phone preview.
   Fix (`/events/new`): prefill sensible defaults (date = 2 weeks out, price = 0, reply-by = 6 days before), **or** only validate Basics on Create, not on Next. The spec says the Theme step must work before Basics is complete.
 
 - [ ] **9. Ugly at 390px: the wizard's Basics form overflows sideways.** The End time and Area fields are cut off at the right edge.

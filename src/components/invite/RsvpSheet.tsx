@@ -4,6 +4,7 @@ import type { Channel, GuestActions, InviteView, PaymentMethod } from "@/contrac
 import { Sheet } from "@/components/ui/Sheet";
 import { amountDue } from "@/lib/rules";
 import { money } from "@/lib/format";
+import { themeCopy } from "@/design/copy";
 
 export type RsvpFields = Omit<GuestActions["submit_rsvp"]["in"], "token">;
 
@@ -148,6 +149,7 @@ export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone 
               </button>
             ))}
           </div>
+          {!g.phone && <p className="t-muted text-sm">SMS and WhatsApp need a phone number. Ask {view.organiser_name} to add yours.</p>}
           <p className="t-muted text-sm">
             {channel === "email" ? `Email · ${g.email ?? ""}` : g.phone ? `${channel === "sms" ? "SMS" : "WhatsApp"} · ${g.phone}` : "No phone number on file"}
           </p>
@@ -183,7 +185,7 @@ export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone 
       {step === 2 && (
         <div className="space-y-4">
           <h2 id="sheet-h" ref={headRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
-            Your ticket
+            {themeCopy[event.theme].payHeading}
           </h2>
           <div className="space-y-2">
             <div className="flex justify-between">
@@ -218,7 +220,7 @@ export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone 
               setBusy(null);
             }}
           >
-            {busy === "pay" ? "Opening checkout…" : `Pay ${money(sum)} now`}
+            {busy === "pay" ? "Opening checkout…" : themeCopy[event.theme].payButton(money(sum))}
           </button>
           <button
             className="t-btn-2 min-h-12 w-full font-medium disabled:opacity-60"
@@ -230,7 +232,7 @@ export function RsvpSheet({ view, rsvp, startStep, onClose, submit, pay, onDone 
               if (ok) onDone();
             }}
           >
-            {busy === "cash" ? "Saving…" : "I'll bring cash"}
+            {busy === "cash" ? "Saving…" : themeCopy[event.theme].cashButton}
           </button>
           <p className="t-muted text-center text-xs">Secure test checkout. No real money.</p>
         </div>

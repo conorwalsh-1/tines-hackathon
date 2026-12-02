@@ -19,36 +19,36 @@ export function StatusCard({ view, onPay, onCash, onYes, onChange, onCalendar, a
   const due = money(g.amount_due_cents);
   const payer = g.paid_by_guest_id && g.paid_by_guest_id !== g.guest_id ? group.find((m) => m.guest_id === g.paid_by_guest_id)?.name.split(" ")[0] : null;
 
-  let icon = "✓", title = "You're going", line2: string | null = null, next = "We'll send a reminder the day before.";
+  let icon = "✓", title = copy.statusGoing, line2: string | null = null, next = copy.nextLine.going;
   let primary: { label: string; onClick: () => void } | null = null;
   let secondary: { label: string; onClick: () => void } | null = { label: "📅 Add to calendar", onClick: onCalendar };
 
   if (g.rsvp === "maybe") {
     icon = "?";
-    title = "Maybe";
-    next = `We'll check in before RSVPs close on ${day(event.rsvp_deadline)}.`;
+    title = copy.statusMaybe;
+    next = copy.nextLine.maybe(day(event.rsvp_deadline));
     primary = { label: copy.yes, onClick: onYes };
     secondary = null;
   } else if (g.rsvp === "no") {
     icon = "✕";
-    title = "Not going";
+    title = copy.statusNo;
     secondary = null;
     if (g.payment_status === "refund_due") {
       line2 = `Refund due · ${due}`;
       next = `${org} will sort out your refund.`;
-    } else next = `Thanks for letting ${org} know.`;
+    } else next = copy.confirmLine.no(org);
   } else if (g.payment_status === "paid_online") line2 = payer ? `Paid by ${payer} ✓` : copy.paidBadge;
   else if (g.payment_status === "paid_cash") line2 = "Paid in cash ✓";
   else if (g.payment_status === "not_required") line2 = "Free event";
   else if (g.payment_method === "cash") {
     line2 = `💶 Paying cash · ${due}`;
-    next = `Hand it to ${org} on the night. They'll tick you off.`;
+    next = copy.cashLine(due, org);
     secondary = { label: "Pay online instead", onClick: onPay };
   } else {
     line2 = `⏳ ${due} to go`;
-    next = `Pay now or tell ${org} you'll bring cash.`;
-    primary = { label: `Pay ${due}`, onClick: onPay };
-    secondary = { label: "I'll bring cash", onClick: onCash };
+    next = copy.owesLine(due, org);
+    primary = { label: copy.payButton(due), onClick: onPay };
+    secondary = { label: copy.cashButton, onClick: onCash };
   }
   if (g.rsvp === "yes" && g.plus_one) line2 = `${line2 ?? ""}${line2 ? " · " : ""}+1 ${g.plus_one_name ?? ""}`.trim();
 

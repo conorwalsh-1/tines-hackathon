@@ -89,7 +89,7 @@ export function Description({ text }: { text: string }) {
   );
 }
 
-export function PollCard({ poll, onToggle, readOnly }: { poll: Poll; onToggle?: (optionId: string) => void; readOnly?: boolean }) {
+export function PollCard({ poll, onToggle, readOnly, hint = "Tap all that work for you" }: { poll: Poll; onToggle?: (optionId: string) => void; readOnly?: boolean; hint?: string }) {
   const max = Math.max(1, ...Object.values(poll.counts));
   const mine = new Set(poll.my_votes ?? []);
   const closed = poll.status === "closed";
@@ -112,8 +112,8 @@ export function PollCard({ poll, onToggle, readOnly }: { poll: Poll; onToggle?: 
               onClick={() => onToggle?.(o.option_id)}
               className={`relative flex min-h-12 w-full items-center justify-between overflow-hidden rounded-lg border-2 px-3 text-left ${on ? "border-[var(--t-primary)]" : "border-black/10"} disabled:cursor-default`}
             >
-              <span className="absolute inset-y-0 left-0 bg-[var(--t-secondary)] opacity-15" style={{ width: `${(n / max) * 100}%` }} aria-hidden />
-              <span className="relative font-medium">
+              <span className="absolute inset-y-0 left-0 bg-[var(--t-primary)] opacity-10" style={{ width: `${(n / max) * 100}%` }} aria-hidden />
+              <span className={`relative ${on ? "font-semibold" : "font-medium"}`}>
                 {(on || winner) && <span aria-hidden>✓ </span>}
                 {o.label}
                 {winner && " · winner"}
@@ -125,17 +125,17 @@ export function PollCard({ poll, onToggle, readOnly }: { poll: Poll; onToggle?: 
           );
         })}
       </div>
-      <p className="t-muted mt-2 text-xs">{closed ? "Poll closed" : `Tap all that work for you${poll.closes_at ? ` · closes ${day(poll.closes_at)}` : ""}`}</p>
+      <p className="t-muted mt-2 text-xs">{closed ? "Poll closed" : `${hint}${poll.closes_at ? ` · closes ${day(poll.closes_at)}` : ""}`}</p>
     </section>
   );
 }
 
-export function GoingList({ going }: { going: string[] | null }) {
+export function GoingList({ going, theme }: { going: string[] | null; theme?: Ev["theme"] }) {
   if (!going) return null;
   return (
     <section className="px-5">
-      <h2 className="font-semibold">Who&apos;s going ({going.length})</h2>
-      <p className="t-muted mt-1">{going.length ? going.join(", ") : "Be the first!"}</p>
+      <h2 className="font-semibold">{theme ? themeCopy[theme].goingTitle(going.length) : `Who's going (${going.length})`}</h2>
+      <p className="t-muted mt-1">{going.length ? going.join(", ") : theme ? themeCopy[theme].goingEmpty : "Be the first!"}</p>
     </section>
   );
 }

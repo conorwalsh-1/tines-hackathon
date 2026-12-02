@@ -6,7 +6,8 @@ import type { InviteView } from "@/contracts/types";
 import { brand, themes } from "@/design/tokens";
 import { guestApi } from "@/lib/api";
 import { downloadCalendar, localPath } from "@/lib/download";
-import { day } from "@/lib/format";
+import { day, money, when } from "@/lib/format";
+import { themeCopy } from "@/design/copy";
 import { useToast } from "@/components/ui/Toast";
 import { Sheet } from "@/components/ui/Sheet";
 import { themeVars } from "@/components/invite/theme";
@@ -53,7 +54,8 @@ export function InviteClient({ token }: { token: string }) {
       const seen = readSeen(token);
       if (!seen) writeSeen(token, { v: ev.version, venue: ev.venue_name, starts: ev.starts_at });
       else if (ev.version > seen.v) {
-        setBanner(ev.venue_name !== seen.venue ? `Updated: the venue is now ${ev.venue_name}` : ev.starts_at !== seen.starts ? `Updated: new time, ${day(ev.starts_at)}` : "The details have been updated");
+        const what = ev.venue_name !== seen.venue ? `the venue is now ${ev.venue_name}` : ev.starts_at !== seen.starts ? `new time, ${when(ev.starts_at, ev.ends_at)}` : "the details have been updated";
+        setBanner(themeCopy[ev.theme].updatedBanner(what));
       }
       if (versionRef.current !== null && ev.version > versionRef.current) {
         setHighlight(true);
@@ -112,7 +114,7 @@ export function InviteClient({ token }: { token: string }) {
     const ok = await submit({ rsvp: "no", plus_one: false, plus_one_name: null, dietary: g.dietary, answers: g.answers, preferred_channel: g.preferred_channel, channel_consent: g.channel_consent, payment_method: "none" });
     if (ok) {
       setEditing(false);
-      toast(`Thanks for letting ${view.organiser_name} know`);
+      toast(themeCopy[view.event.theme].confirmLine.no(view.organiser_name));
     }
   };
 
@@ -187,8 +189,8 @@ export function InviteClient({ token }: { token: string }) {
           <StatusCard
             view={view}
             animate={justSaved}
-            onPay={() => setSheet({ rsvp: "yes", step: 2 })}
-            onCash={() => submit({ rsvp: "yes", plus_one: guest.plus_one, plus_one_name: guest.plus_one_name, dietary: guest.dietary, answers: guest.answers, preferred_channel: guest.preferred_channel, channel_consent: guest.channel_consent, payment_method: "cash" }).then((ok) => ok && toast("✓ Got it, you're paying cash"))}
+            onPay={() => (view.group.some((m) => m.guest_id !== guest.guest_id && m.payment_status === "unpaid") ? setSheet({ rsvp: "yes", step: 2 }) : pay([guest.guest_id]))}
+            onCash={() => submit({ rsvp: "yes", plus_one: guest.plus_one, plus_one_name: guest.plus_one_name, dietary: guest.dietary, answers: guest.answers, preferred_channel: guest.preferred_channel, channel_consent: guest.channel_consent, payment_method: "cash" }).then((ok) => ok && toast(`✓ ${themeCopy[event.theme].cashLine(money(guest.amount_due_cents), view.organiser_name)}`))}
             onYes={() => setSheet({ rsvp: "yes", step: 0 })}
             onChange={() => setEditing(true)}
             onCalendar={calendar}
@@ -198,9 +200,9 @@ export function InviteClient({ token }: { token: string }) {
         )}
         <Description text={event.description} />
         {view.polls.map((p) => (
-          <PollCard key={p.poll_id} poll={p} onToggle={(o) => vote(p.poll_id, o)} />
+          <PollCard key={p.poll_id} poll={p} hint={themeCopy[event.theme].pollHint} onToggle={(o) => vote(p.poll_id, o)} />
         ))}
-        <GoingList going={view.going} />
+        <GoingList going={view.going} theme={event.theme} />
         <Footer />
       </main>
 
@@ -219,7 +221,7 @@ export function InviteClient({ token }: { token: string }) {
             setSheet(null);
             setEditing(false);
             setJustSaved(true);
-            toast(sheet.rsvp === "yes" ? "✓ You're in! See you there" : "✓ Saved as maybe");
+            toast(themeCopy[view.event.theme].confirmLine[sheet.rsvp]);
             setTimeout(() => document.getElementById("status-h")?.focus(), 50);
           }}
         />

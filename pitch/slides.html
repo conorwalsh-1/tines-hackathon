@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>headCount — pitch</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  /* Open this file in a browser. → / space = next, ← = back, F = fullscreen. Edit the text below directly. */
+  :root { --bg:#111827; --fg:#F9FAFB; --muted:#9CA3AF; --line:#374151; --accent:#FBBF24; --ok:#34D399; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:#000; font-family:Inter,Helvetica,Arial,sans-serif; color:var(--fg); }
+  .deck { position:fixed; inset:0; display:grid; place-items:center; }
+  .slide { position:absolute; width:1600px; height:900px; background:var(--bg); padding:96px 120px; display:none; flex-direction:column; justify-content:center; gap:40px; transform-origin:center; overflow:hidden; }
+  .slide.on { display:flex; }
+  h1 { font-size:88px; line-height:1.05; font-weight:800; letter-spacing:-0.02em; }
+  h2 { font-size:64px; line-height:1.1; font-weight:800; letter-spacing:-0.02em; }
+  p, li { font-size:36px; line-height:1.4; color:var(--muted); }
+  strong { color:var(--fg); }
+  .kicker { font-size:24px; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); font-weight:600; }
+  .row { display:flex; gap:32px; }
+  .card { flex:1; border:2px solid var(--line); border-radius:20px; padding:32px; }
+  .card h3 { font-size:34px; margin-bottom:12px; }
+  .card p { font-size:26px; }
+  .strip { height:110px; border-radius:16px; background-size:cover; background-position:center; }
+  .chat { background:#1F2937; border-radius:20px; padding:24px 28px; font-size:26px; color:#E5E7EB; }
+  .chat .b { background:#374151; border-radius:16px; padding:10px 16px; margin:8px 0; width:fit-content; max-width:90%; }
+  .chat .me { margin-left:auto; background:#065F46; }
+  .sheet { font-family:monospace; font-size:22px; color:#E5E7EB; border:2px solid var(--line); border-radius:16px; overflow:hidden; }
+  .sheet div { display:grid; grid-template-columns:1.4fr 1fr 1fr; border-top:1px solid var(--line); padding:10px 16px; }
+  .sheet .red { color:#F87171; }
+  .flow { display:flex; align-items:center; gap:20px; font-size:28px; }
+  .box { border:2px solid var(--line); border-radius:16px; padding:22px 26px; text-align:center; background:#1F2937; }
+  .box b { display:block; font-size:30px; color:var(--fg); margin-bottom:6px; }
+  .box span { font-size:21px; color:var(--muted); }
+  .tines { border:2px dashed var(--accent); border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:16px; }
+  .arrow { font-size:40px; color:var(--accent); }
+  .big { font-size:140px; font-weight:800; color:var(--fg); line-height:1; }
+  .ok { color:var(--ok); }
+  .todo { outline:3px dashed #F87171; outline-offset:8px; }
+  .foot { position:absolute; bottom:40px; left:120px; right:120px; display:flex; justify-content:space-between; font-size:20px; color:#6B7280; }
+  .demo { background:#0B3B2E; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 Problem -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h1>Who's ever chased 30 people<br>for €25 over WhatsApp?</h1>
+  <div class="row">
+    <div class="chat" style="flex:1.2">
+      <div class="b">who's paid for friday?? 🙃</div>
+      <div class="b">I'll send it tonight</div>
+      <div class="b me">reminder: €25 by Weds pls 🙏</div>
+      <div class="b">wait what's the venue again</div>
+    </div>
+    <div class="sheet" style="flex:1">
+      <div style="border-top:0;color:#9CA3AF"><span>Name</span><span>Coming?</span><span>Paid?</span></div>
+      <div><span>Aoife</span><span>yes</span><span>€25</span></div>
+      <div><span>Darragh</span><span>yes</span><span class="red">??</span></div>
+      <div><span>Seán</span><span class="red">?</span><span class="red">—</span></div>
+      <div><span>Niamh +1</span><span>yes</span><span class="red">cash?</span></div>
+    </div>
+  </div>
+  <p>A group chat, a payment app and a spreadsheet. And a lot of awkward messages.</p>
+</section>
+
+<!-- 2 Who -->
+<section class="slide">
+  <div class="kicker">Who it's for</div>
+  <h2>Anyone collecting money for an event<br>among people who know each other</h2>
+  <div class="row">
+    <div style="flex:1"><div class="strip" style="background-image:url(../public/art/christmas.svg)"></div><p><strong>Workplaces</strong></p></div>
+    <div style="flex:1"><div class="strip" style="background-image:url(../public/art/black_tie.svg)"></div><p><strong>Societies &amp; balls</strong></p></div>
+    <div style="flex:1"><div class="strip" style="background-image:url(../public/art/wedding.svg)"></div><p><strong>Weddings</strong></p></div>
+    <div style="flex:1"><div class="strip" style="background-image:url(../public/art/birthday.svg)"></div><p><strong>Clubs &amp; birthdays</strong></p></div>
+  </div>
+  <p>Usually a volunteer. Always short on time.</p>
+</section>
+
+<!-- 3 Solution + demo cue -->
+<section class="slide demo">
+  <div class="kicker">headCount</div>
+  <h1>One link.<br>They RSVP, they pay,<br>you stop chasing.</h1>
+  <p><strong>→ Live demo</strong></p>
+</section>
+
+<!-- 4 How it works -->
+<section class="slide">
+  <div class="kicker">How it works</div>
+  <h2>Every arrow is a workflow.</h2>
+  <div class="flow">
+    <div class="box"><b>Guest &amp; organiser</b><span>phone-first web app</span></div>
+    <div class="arrow">→</div>
+    <div class="box"><b>Next.js</b><span>thin front end</span></div>
+    <div class="arrow">→</div>
+    <div class="tines" style="flex:1">
+      <div class="kicker" style="font-size:20px">Tines</div>
+      <div class="row" style="gap:16px">
+        <div class="box" style="flex:1"><b>headCount API</b><span>RSVPs · payments · polls<br>venue finder · AI chase<br>hourly reminders</span></div>
+        <div class="box" style="flex:1"><b>Notifications</b><span>real email<br>SMS &amp; WhatsApp (simulated)<br>fallback to email</span></div>
+      </div>
+      <div class="row" style="gap:16px;font-size:22px;color:var(--muted)">
+        <span>Google Places</span><span>·</span><span>Claude (AI drafts &amp; ranking)</span><span>·</span><span>Resend</span><span>·</span><span>Stripe (ready, switched off)</span>
+      </div>
+    </div>
+  </div>
+  <p>The app stays thin. The logic is visible, retried and scheduled in Tines.</p>
+</section>
+
+<!-- 5 Business model -->
+<section class="slide">
+  <div class="kicker">Business model</div>
+  <h2>Free for free events.<br><span style="color:var(--accent)">3% + €0.30</span> per paid ticket.</h2>
+  <div class="row" style="align-items:flex-end">
+    <div><p>40 guests × €25 = €1,000 collected</p><div class="big">€42</div><p>to us, only when the organiser gets paid</p></div>
+    <div class="card"><h3>Next</h3><p>Premium themes<br>Pro plan for societies &amp; clubs</p></div>
+  </div>
+</section>
+
+<!-- 6 What's next -->
+<section class="slide">
+  <div class="kicker">What's next</div>
+  <h2>Going live is configuration,<br>not a rebuild.</h2>
+  <div class="row">
+    <div class="card"><h3>Stripe Connect</h3><p>Money goes straight to the organiser. The Stripe step is already in the workflow.</p></div>
+    <div class="card"><h3>Real SMS &amp; WhatsApp</h3><p>Twilio-shaped today. Flip the switch.</p></div>
+    <div class="card"><h3>Pro plan</h3><p>Societies running dozens of events a year.</p></div>
+  </div>
+</section>
+
+<!-- 7 Ask: TEAM, edit this slide (remove class="todo" when done) -->
+<section class="slide demo">
+  <div class="kicker">The ask</div>
+  <h1>Stop chasing.<br>Start hosting.</h1>
+  <p class="todo"><strong>We're looking for 3 societies to pilot headCount this Christmas.</strong></p>
+  <p>headCount · built on Tines</p>
+</section>
+
+</div>
+<div class="foot" id="foot"></div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')]; let i=0;
+  const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);slides.forEach(el=>el.style.transform=`scale(${s})`);};
+  const show=n=>{i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((el,k)=>el.classList.toggle('on',k===i));document.getElementById('foot').textContent='';location.hash=i+1;};
+  addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key))show(i+1);if(['ArrowLeft','PageUp','Backspace'].includes(e.key))show(i-1);if(e.key==='f')document.documentElement.requestFullscreen?.();});
+  addEventListener('click',e=>show(e.clientX>innerWidth/3?i+1:i-1));
+  addEventListener('resize',fit); fit(); show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

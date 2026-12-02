@@ -49,7 +49,7 @@ export const CHANNEL_LABEL: Record<Channel, string> = { email: "Email", sms: "SM
 export function Label({ text, children }: { text: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-[#111827]">{text}</span>
+      <span className="mb-1 block text-sm font-medium text-ink">{text}</span>
       {children}
     </label>
   );
@@ -74,11 +74,11 @@ export const toneCls = { ok: "text-ok", warn: "text-warn", muted: "text-muted", 
 
 export function ConfirmSheet({ open, title, body, confirm, onConfirm, onClose, busy, extra }: { open: boolean; title: string; body?: React.ReactNode; confirm: string; onConfirm: () => void; onClose: () => void; busy?: boolean; extra?: React.ReactNode }) {
   return (
-    <Sheet open={open} onClose={onClose} labelledBy="confirm-h" className="bg-white text-[#111827]">
+    <Sheet open={open} onClose={onClose} labelledBy="confirm-h" className="bg-white text-ink">
       <h2 id="confirm-h" className="text-xl font-semibold">
         {title}
       </h2>
-      {body && <div className="mt-2 text-[#374151]">{body}</div>}
+      {body && <div className="mt-2 text-ink-2">{body}</div>}
       <div className="mt-5 flex flex-col gap-2">
         <button className={btnPrimary} onClick={onConfirm} disabled={busy}>
           {busy ? "Working…" : confirm}

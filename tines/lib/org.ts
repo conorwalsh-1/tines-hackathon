@@ -1,7 +1,7 @@
 // Organiser API (old Story B). Login routes are open; every other route needs a session.
 import type { CustomQuestion, Event, Message, EventSummary, Guest, Organiser, Poll, Theme } from "./types";
 import type { EventRec, GuestRec, MessageRec, OrganiserRec, PollRec, SearchRec, SessionRec, SuggestionRec, VoteRec } from "./model";
-import { get, list, put, resetDemoData } from "./store";
+import { del, get, list, put, resetDemoData } from "./store";
 import { amountFor, ApiError, computeStats, fail, firstName, newId, normPhone, now, pollView, randomId, validEmail } from "./rules";
 import { notify } from "./messaging";
 import { broadcast, callList, changedFields, chaseDrafts, runScheduler, venueSearch } from "./jobs";
@@ -299,6 +299,34 @@ async function getOutbox(d: Data, ctx: Ctx) {
   return { messages: messages.sort(byCreated).slice(0, 200).map(pubMsg) };
 }
 
+// ---------- delete (CR-UX-02) ----------
+// Tells invited guests who haven't said no (if asked), leaves a tombstone per token so old links answer 410,
+// then removes the event and everything hanging off it. Sent messages stay as history.
+async function deleteEvent(d: Data, ctx: Ctx) {
+  const e = await ownEvent(ctx, d.event_id);
+  const guests = await eventGuests(e.event_id);
+  let notified = 0;
+  if (d.notify_guests === true) {
+    const targets = guests.filter((g) => g.invited_at && g.rsvp !== "no");
+    await Promise.all(targets.map((g) => notify({
+      event: e, guest: g, organiser: ctx.organiser, type: "event_update", subject: `Cancelled: ${e.title}`,
+      body: `Hi ${firstName(g.name)},\n\n❌ ${e.title} has been cancelled. Sorry for any trouble, and thanks for replying.\n\n${ctx.organiser.name}`,
+    })));
+    notified = targets.length;
+  }
+  const message = `"${e.title}" has been cancelled.`;
+  for (const g of guests) await put("cancelled", g.token, { token: g.token, event_id: e.event_id, message });
+  const pollIds = new Set((await list<PollRec>("polls", (p) => p.event_id === e.event_id)).map((p) => p.poll_id));
+  for (const v of await list<VoteRec>("votes", (v) => pollIds.has(v.poll_id))) await del("votes", v.vote_id);
+  for (const id of pollIds) await del("polls", id);
+  for (const s of await list<SuggestionRec>("venue_suggestions", (s) => s.event_id === e.event_id)) await del("venue_suggestions", s.suggestion_id);
+  for (const s of await list<SearchRec>("venue_searches", (s) => s.event_id === e.event_id)) await del("venue_searches", s.search_id);
+  for (const m of await list<MessageRec>("messages", (m) => m.event_id === e.event_id && m.status === "draft")) await del("messages", m.message_id);
+  for (const g of guests) await del("guests", g.guest_id);
+  await del("events", e.event_id);
+  return { deleted: true as const, notified };
+}
+
 // ---------- admin (backend-internal, not in the contract) ----------
 async function resetDemo(d: Data, ctx: Ctx) {
   if (d.confirm !== "RESET" || ctx.organiser.organiser_id !== "org_demo") fail(400, 'Send {"confirm":"RESET"} as the demo organiser');
@@ -321,5 +349,6 @@ export const orgActions: Record<string, (d: Data, ctx: Ctx) => Promise<unknown>>
   get_dashboard: getDashboard, mark_cash_paid: markCashPaid, create_poll: createPoll, close_poll: closePoll,
   venue_search: venueSearchAction, venue_results: venueResults, set_venue: setVenue,
   chase_drafts: chaseDraftsAction, chase_list: chaseList, chase_send: chaseSend, get_outbox: getOutbox,
-  run_scheduler_now: async (_d, ctx) => runScheduler(new Date(), ctx.organiser.organiser_id), reset_demo: resetDemo, admin_set_config: adminSetConfig,
+  run_scheduler_now: async (_d, ctx) => runScheduler(new Date(), ctx.organiser.organiser_id), delete_event: deleteEvent,
+  reset_demo: resetDemo, admin_set_config: adminSetConfig,
 };

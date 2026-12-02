@@ -18,6 +18,8 @@ type State = {
   chases: Record<string, { at: number; event_id: string }>;
   pay: Record<string, PaySession>;
   seq: number;
+  /** token → message for guests of deleted events (get_invite answers 410). */
+  cancelled?: Record<string, string>;
 };
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -97,7 +99,10 @@ function broadcast(e: Event, summary: string) {
 type GIn<A extends keyof GuestActions> = GuestActions[A]["in"];
 export function mockGuest(action: keyof GuestActions, data: unknown): ApiResult<unknown> {
   const d = data as Record<string, unknown>;
-  const gu = byToken(String(d?.token ?? ""));
+  const token = String(d?.token ?? "");
+  const gone = st().cancelled?.[token];
+  if (gone) return err(410, gone);
+  const gu = byToken(token);
   if (!gu) return err(404, "Unknown invite link");
   const ev = eventOf(gu.event_id)!;
 
@@ -346,6 +351,28 @@ export function mockOrg(action: keyof OrgActions, data: unknown, session: string
       const e = evOr404(d.event_id);
       if (!e) return err(404, "Unknown event");
       return ok({ messages: st().messages.filter((m) => m.event_id === e.event_id && m.status !== "draft") });
+    }
+    case "delete_event": {
+      const i = d as OIn<"delete_event">;
+      const e = evOr404(i.event_id);
+      if (!e) return err(404, "Unknown event");
+      const guests = st().guests.filter((x) => x.event_id === e.event_id);
+      let notified = 0;
+      if (i.notify_guests) {
+        for (const gu of guests.filter((x) => x.invited_at && x.rsvp !== "no")) {
+          log(gu, "event_update", `Cancelled: ${e.title}`, `Hi ${firstName(gu.name)}, ❌ ${e.title} has been cancelled. Sorry for any trouble, and thanks for replying.`);
+          notified++;
+        }
+      }
+      const cancelled = (st().cancelled ??= {});
+      for (const gu of guests) cancelled[gu.token] = `"${e.title}" has been cancelled.`;
+      const pollIds = new Set(st().polls.filter((p) => p.event_id === e.event_id).map((p) => p.poll_id));
+      st().events = st().events.filter((x) => x.event_id !== e.event_id);
+      st().guests = st().guests.filter((x) => x.event_id !== e.event_id);
+      st().polls = st().polls.filter((p) => !pollIds.has(p.poll_id));
+      st().suggestions = st().suggestions.filter((s) => s.event_id !== e.event_id);
+      st().messages = st().messages.filter((m) => !(m.event_id === e.event_id && m.status === "draft"));
+      return ok({ deleted: true as const, notified });
     }
     case "run_scheduler_now": {
       let nudges = 0;

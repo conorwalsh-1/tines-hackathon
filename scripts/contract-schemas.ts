@@ -136,4 +136,5 @@ export const OrgOut = {
   chase_send: obj({ sent: z.number() }),
   get_outbox: obj({ messages: z.array(Message) }),
   run_scheduler_now: obj({ nudges: z.number(), reminders: z.number(), digests: z.number() }),
+  delete_event: obj({ deleted: z.literal(true), notified: z.number() }), // CR-UX-02
 };

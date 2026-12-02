@@ -1,13 +1,13 @@
 # CR-UX-02 — Delete an event
 From: UX   To: BACKEND, FRONTEND   Type: additive
-Status: open
+Status: done (built by UX with the team's OK: contract, mocks, UI, tines/lib, contract test; synced into space/. Not yet deployed to 3B: BACKEND runs `scripts/space.sh push main --live`)
 Need: organisers can't remove test, duplicate or cancelled events (the team asked for this). Flow, copy and states: `ux/screens/delete-event.md`.
-Contract change (**not yet applied**: adding the action to `contracts/types.ts` alone breaks the build, because `src/app/api/org/route.ts` checks the action list in `src/lib/actions.ts`. FRONTEND adds both in the same commit as the UI):
+Contract change (applied to `contracts/types.ts` and mirrored in `tines/lib/types.ts`):
 ```ts
 // OrgActions
 delete_event: { in: { event_id: string; notify_guests: boolean }; out: { deleted: true; notified: number } };
 ```
-New error status: **410** = event deleted. `get_invite` (and any guest action) for a guest of a deleted event returns `{ ok:false, status:410, error:"event_cancelled" }`.
+New error status: **410** = event deleted. `get_invite` (and any guest action) for a guest of a deleted event returns `{ ok:false, status:410, error:"\"<title>\" has been cancelled." }`.
 
 BACKEND:
 - Session check, and the event must belong to the organiser (else 404).

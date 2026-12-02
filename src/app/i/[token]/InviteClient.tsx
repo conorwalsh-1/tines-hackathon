@@ -168,6 +168,20 @@ export function InviteClient({ token }: { token: string }) {
     if (!r.ok) toast("Vote didn't save. Try again", { tone: "error" });
   };
 
+  if (error?.status === 410)
+    return (
+      <Centered>
+        <p className="text-4xl" aria-hidden>
+          🗓
+        </p>
+        <h1 className="mt-3 text-xl font-semibold">This event has been cancelled</h1>
+        <p className="mt-1 text-gray-600">{error.msg || "Ask the organiser if you have any questions."}</p>
+        <Link href="/" className="mt-4 inline-block min-h-11 py-3 font-semibold text-gray-900 underline">
+          What is {brand.name}?
+        </Link>
+      </Centered>
+    );
+
   if (error) {
     return error.status === 404 ? (
       <Centered>

@@ -8,7 +8,8 @@ export const ROOT = process.env.HEADCOUNT_DATA_DIR ?? "/storage/headcount";
 
 export type Kind =
   | "organisers" | "sessions" | "events" | "guests" | "payments" | "polls" | "votes"
-  | "venue_searches" | "venue_suggestions" | "messages";
+  | "venue_searches" | "venue_suggestions" | "messages"
+  | "cancelled"; // token → message, for guests of deleted events (CR-UX-02)
 
 const safe = (id: string) => id.replace(/[^A-Za-z0-9_.@-]/g, "_").slice(0, 120);
 

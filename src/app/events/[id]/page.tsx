@@ -16,7 +16,8 @@ import { ChaseTab } from "@/components/org/ChaseTab";
 import { VenuesTab } from "@/components/org/VenuesTab";
 import { OutboxTab, PollsTab } from "@/components/org/OutboxPolls";
 import { btnPrimary, btnSecondary, CHANNEL_LABEL, ConfirmSheet, ErrorCard, h1Cls, Pill } from "@/components/org/ui";
-import { BellRing, Pencil, Send, UserPlus, WifiOff } from "lucide-react";
+import { BellRing, Pencil, Send, Trash2, UserPlus, WifiOff } from "lucide-react";
+import { DeleteEventSheet } from "@/components/org/DeleteEventSheet";
 
 const TABS = ["Overview", "Guests", "Polls", "Venues", "Chase", "Outbox"] as const;
 type Tab = (typeof TABS)[number];
@@ -49,6 +50,7 @@ export default function EventDashboard() {
   const [nudge, setNudge] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<VenueSuggestion[] | null>(null);
   const [outboxKey, setOutboxKey] = useState(0);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     if (!id) return; // URL not updated yet during client navigation
@@ -130,6 +132,7 @@ export default function EventDashboard() {
         menu={[
           { label: "Run reminders now", onClick: runReminders },
           { label: "Open a guest's invite", onClick: () => view?.guests[0] && window.open(appHref(`/i/${view.guests[0].token}`), "_blank") },
+          ...(view ? [{ label: "Delete event", icon: Trash2, danger: true, onClick: () => setDeleting(true) }] : []),
         ]}
       />
       <main className="mx-auto max-w-3xl space-y-5 p-4">
@@ -248,6 +251,7 @@ export default function EventDashboard() {
         </div>
       )}
 
+      {view && <DeleteEventSheet open={deleting} onClose={() => setDeleting(false)} event={view.event} guests={view.guests} />}
       {view && <AddGuestsSheet open={adding} onClose={() => setAdding(false)} eventId={view.event.event_id} onDone={load} />}
       <ConfirmSheet
         open={!!sendTo}

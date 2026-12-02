@@ -205,6 +205,27 @@ const steps: [string, () => Promise<string | void>][] = [
   }],
   ["get_outbox", async () => { const d = await org("get_outbox", { event_id: "evt_xmas" }); return `${d.messages.length} messages`; }],
   ["run_scheduler_now", async () => { const d = await org("run_scheduler_now"); return `nudges ${d.nudges}, reminders ${d.reminders}, digests ${d.digests}`; }],
+  ["delete_event", async () => {
+    // Throwaway event with one invited guest: delete it, tell the guest, then the old link must answer 410.
+    const e = await org("create_event", {
+      title: `Contract Test Delete ${uniq}`, theme: "wedding", description: "To be deleted.",
+      starts_at: "2027-04-20T19:00:00Z", ends_at: null, venue_name: "Test Venue", venue_address: "1 Test St, Limerick",
+      venue_maps_url: null, area: "Limerick", price_cents: 0, currency: "EUR", capacity: null,
+      rsvp_deadline: "2027-04-15T23:59:00Z", show_guest_list: false, custom_questions: [],
+    });
+    const id = e.event.event_id;
+    const a = await org("add_guests", { event_id: id, guests: [{ name: "Delete Tester", email: `delete.${uniq}@rsvpay.test`, phone: null }] });
+    const token = a.added[0].token;
+    await org("send_invites", { event_id: id });
+    const d = await org("delete_event", { event_id: id, notify_guests: true });
+    assert(d.notified === 1, `notified ${d.notified}, expected 1`);
+    const after = await run("guest", "get_invite", { token }, z.any());
+    assert(!after.ok && after.status === 410, `get_invite after delete: ${after.ok ? "ok" : after.status}`);
+    const l = await org("list_events");
+    assert(!l.events.some((x: any) => x.event_id === id), "deleted event still in list_events");
+    await fail("org", "delete_event", { event_id: id, notify_guests: false }, [404], SESS);
+    return `notified ${d.notified}, old link 410, gone from list, second delete 404`;
+  }],
   ["request_login", async () => { await ok("org", "request_login", { email: "demo@rsvpay.test" }, O.request_login); return "sent"; }],
   ["verify_login_bogus", () => fail("org", "verify_login", { token: "bogus_token" }, [401, 404])],
 ];

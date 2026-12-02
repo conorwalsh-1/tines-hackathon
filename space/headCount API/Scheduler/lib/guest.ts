@@ -9,7 +9,11 @@ type Data = Record<string, any>;
 
 async function byToken(token: unknown) {
   if (typeof token !== "string" || !token) fail(400, "token is required");
-  const guest = (await list<GuestRec>("guests", (g) => g.token === token))[0] ?? fail(404, "Invite not found");
+  const guest = (await list<GuestRec>("guests", (g) => g.token === token))[0];
+  if (!guest) {
+    const gone = await get<{ message: string }>("cancelled", token as string);
+    fail(gone ? 410 : 404, gone ? gone.message : "Invite not found");
+  }
   const event = (await get<EventRec>("events", guest.event_id)) ?? fail(404, "Event not found");
   return { guest, event };
 }

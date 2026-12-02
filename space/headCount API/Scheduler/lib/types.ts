@@ -125,4 +125,5 @@ export interface OrgActions {
   chase_send:        { in: { message_ids: string[]; edits: Record<string, string> }; out: { sent: number } };
   get_outbox:        { in: { event_id: string }; out: { messages: Message[] } };
   run_scheduler_now: { in: Record<string, never>; out: { nudges: number; reminders: number; digests: number } };
+  delete_event:      { in: { event_id: string; notify_guests: boolean }; out: { deleted: true; notified: number } }; // CR-UX-02
 }

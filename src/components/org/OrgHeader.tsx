@@ -6,7 +6,7 @@ import { ArrowLeft, Ellipsis, LogOut, type LucideIcon } from "lucide-react";
 import { brand } from "@/design/tokens";
 import { logout } from "@/lib/api";
 
-export type MenuItem = { label: string; onClick: () => void; icon?: LucideIcon };
+export type MenuItem = { label: string; onClick: () => void; icon?: LucideIcon; danger?: boolean };
 
 export function OrgHeader({ back, menu = [], wide = false }: { back?: { href: string; label: string }; menu?: MenuItem[]; wide?: boolean }) {
   const router = useRouter();
@@ -37,9 +37,9 @@ export function OrgHeader({ back, menu = [], wide = false }: { back?: { href: st
                 {items.map((m) => {
                   const Icon = m.icon;
                   return (
-                    <li key={m.label}>
-                      <button role="menuitem" className="flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-sm font-medium text-ink hover:bg-subtle" onClick={() => { setOpen(false); m.onClick(); }}>
-                        {Icon && <Icon size={16} className="text-muted" aria-hidden />}
+                    <li key={m.label} className={m.danger ? "border-t border-line" : undefined}>
+                      <button role="menuitem" className={`flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-sm font-medium hover:bg-subtle ${m.danger ? "text-danger" : "text-ink"}`} onClick={() => { setOpen(false); m.onClick(); }}>
+                        {Icon && <Icon size={16} className={m.danger ? "text-danger" : "text-muted"} aria-hidden />}
                         {m.label}
                       </button>
                     </li>

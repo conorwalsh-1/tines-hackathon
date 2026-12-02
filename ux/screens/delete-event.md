@@ -53,8 +53,8 @@ Opening an old invite link (`get_invite` returns **410** for a deleted event):
 ```
 │            🗓                              │ neutral page, like the invalid-link page
 │ This event has been cancelled             │
-│ {organiser_name} cancelled                │
-│ "Team Christmas Party".                   │
+│ "Team Christmas Party" has been           │
+│ cancelled.                                │ the 410 error message
 │ What is headCount?                        │ text link → /
 ```
 If the backend only returns 404, the normal "This invite link doesn't work" page is an acceptable fallback.

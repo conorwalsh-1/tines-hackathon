@@ -5,8 +5,8 @@ import { resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "..");
 const steps: Record<string, string> = {
-  "/headcount-guest": "space/headCount Guest API/Guest API",
-  "/headcount-org": "space/headCount Organiser API/Organiser API",
+  "/headcount-guest": "space/headCount API/Guest API",
+  "/headcount-org": "space/headCount API/Organiser API",
   "/headcount-notify": "space/headCount Notifications/Send notification",
 };
 const env = { ...process.env, HEADCOUNT_DATA_DIR: process.env.HEADCOUNT_DATA_DIR ?? resolve(root, ".local-3b") };

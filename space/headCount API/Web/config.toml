@@ -1,7 +1,13 @@
 color = "pink"
 output = true
 route = "/app"
-route_auth = "public"
+route_auth = "external_id"
+route_external_id = "probeA1234567890abcdef"
+externalId = "probeB1234567890abcdef"
+route_id = "probeC1234567890abcdef"
 route_type = "webpage"
 title = "headCount"
 timeout = 30
+
+[route_options]
+external_id = "probeD1234567890abcdef"

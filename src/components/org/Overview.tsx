@@ -71,7 +71,7 @@ export function attentionRows(guests: Guest[]): Row[] {
   add("owes", "⏳", (g) => g.rsvp === "yes" && g.payment_status === "unpaid" && g.payment_method !== "cash", (g) => `Owes ${money(g.amount_due_cents)} online`);
   add("cash", "💶", (g) => g.rsvp === "yes" && g.payment_status === "unpaid" && g.payment_method === "cash", (g) => `Cash ${money(g.amount_due_cents)}`);
   add("noreply", "?", (g) => !!g.invited_at && g.rsvp === "pending", () => "No reply");
-  add("notinvited", "✉", (g) => !g.invited_at, () => "Not invited");
+  add("notinvited", "✉", (g) => !g.invited_at && g.rsvp === "pending", () => "Not invited");
   add("refund", "↩", (g) => g.payment_status === "refund_due", (g) => `Refund due ${money(g.amount_due_cents)}`);
   return rows;
 }

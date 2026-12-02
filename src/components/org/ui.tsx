@@ -23,7 +23,7 @@ export function Label({ text, children }: { text: string; children: React.ReactN
 
 /** Short status for a guest: icon + words, never colour alone. */
 export function guestStatus(g: Guest, all: Guest[]): { rsvp: string; pay: string | null; tone: "ok" | "warn" | "muted" | "danger" } {
-  if (!g.invited_at) return { rsvp: "Not invited", pay: null, tone: "muted" };
+  if (!g.invited_at && g.rsvp === "pending") return { rsvp: "Not invited", pay: null, tone: "muted" };
   if (g.rsvp === "pending") return { rsvp: "? No reply", pay: null, tone: "muted" };
   if (g.rsvp === "maybe") return { rsvp: "? Maybe", pay: null, tone: "muted" };
   if (g.rsvp === "no") return g.payment_status === "refund_due" ? { rsvp: "✕ Not going", pay: `↩ Refund ${money(g.amount_due_cents)}`, tone: "danger" } : { rsvp: "✕ Not going", pay: null, tone: "muted" };

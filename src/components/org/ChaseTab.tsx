@@ -84,7 +84,7 @@ export function ChaseTab({ eventId, preselect, onSent }: { eventId: string; pres
   }
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-6 pb-24">
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Chase money owed</h2>
         <button className={`${btnPrimary} w-full`} onClick={draft} disabled={started}>
@@ -152,7 +152,7 @@ export function ChaseTab({ eventId, preselect, onSent }: { eventId: string; pres
       </section>
 
       {chosen.length > 0 && (
-        <div className="fixed inset-x-0 bottom-16 z-20 px-4">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E5E7EB] bg-white/95 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur">
           <div className="mx-auto max-w-3xl">
             <button className={`${btnPrimary} min-h-12 w-full shadow-lg`} onClick={() => setConfirm(true)}>
               Send {chosen.length} message{chosen.length === 1 ? "" : "s"}

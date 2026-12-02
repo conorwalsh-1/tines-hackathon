@@ -45,8 +45,11 @@ const now = () => new Date().toISOString();
 const id = (p: string) => `${p}_${++st().seq}`;
 const ok = <T,>(data: T): ApiResult<T> => ({ ok: true, data });
 const err = (status: number, error: string): ApiResult<never> => ({ ok: false, status, error });
-const appUrl = () => process.env.APP_URL || "http://localhost:3000";
-const eur = (c: number) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(c / 100);
+let requestOrigin = "";
+/** Route handlers call this so mock links point at whatever host served the request. */
+export const setMockOrigin = (o: string) => (requestOrigin = o);
+const appUrl = () => process.env.APP_URL || requestOrigin || "http://localhost:3000";
+const eur = (c: number) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(c / 100);
 const ASYNC_MS = 3000;
 
 function pollView(p: Poll, guestId?: string): Poll {

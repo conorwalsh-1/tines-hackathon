@@ -16,7 +16,7 @@ export const FILTERS: { id: string; label: string; test: (g: Guest) => boolean }
   { id: "cash", label: "Cash", test: (g) => g.rsvp === "yes" && g.payment_status === "unpaid" && g.payment_method === "cash" },
   { id: "noreply", label: "No reply", test: (g) => !!g.invited_at && g.rsvp === "pending" },
   { id: "maybe", label: "Maybe", test: (g) => g.rsvp === "maybe" },
-  { id: "notinvited", label: "Not invited", test: (g) => !g.invited_at },
+  { id: "notinvited", label: "Not invited", test: (g) => !g.invited_at && g.rsvp === "pending" },
 ];
 
 export function GuestsTab({ view, filter, setFilter, onAdd, onSend, onCash }: { view: DashboardView; filter: string; setFilter: (f: string) => void; onAdd: () => void; onSend: (g: Guest) => void; onCash: (g: Guest) => void }) {
@@ -53,7 +53,7 @@ export function GuestsTab({ view, filter, setFilter, onAdd, onSend, onCash }: { 
                       {s.pay && ` · ${s.pay}`}
                     </p>
                   </button>
-                  {!g.invited_at && (
+                  {!g.invited_at && g.rsvp === "pending" && (
                     <button className={btnSecondary} onClick={() => onSend(g)}>
                       Send
                     </button>

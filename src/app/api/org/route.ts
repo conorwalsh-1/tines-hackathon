@@ -3,13 +3,14 @@ import { cookies } from "next/headers";
 import type { OrgActions } from "@/contracts/types";
 import { ORG_ACTIONS } from "@/lib/actions";
 import { forwardToTines, httpStatus, shouldMock } from "@/lib/proxy";
-import { mockOrg } from "@/mocks/handler";
+import { mockOrg, setMockOrigin } from "@/mocks/handler";
 
 export const dynamic = "force-dynamic";
 const COOKIE = "rsvpay_session";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
+  setMockOrigin(new URL(req.url).origin);
   const jar = await cookies();
   if (body?.action === "logout") {
     jar.delete(COOKIE);

@@ -8,7 +8,7 @@ import { themes } from "@/design/tokens";
 import { orgApi } from "@/lib/api";
 import { day, money } from "@/lib/format";
 import { channelFor, firstName } from "@/lib/rules";
-import { useToast } from "@/components/ui/Toast";
+import { useClearToast, useToast } from "@/components/ui/Toast";
 import { OrgHeader } from "@/components/org/OrgHeader";
 import { Attention, StatTiles } from "@/components/org/Overview";
 import { AddGuestsSheet, GuestsTab } from "@/components/org/GuestsTab";
@@ -24,10 +24,16 @@ export default function EventDashboard() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const toast = useToast();
+  const clearToast = useClearToast();
   const [view, setView] = useState<DashboardView | null>(null);
   const [err, setErr] = useState(false);
   const [offline, setOffline] = useState(false);
-  const [tab, setTab] = useState<Tab>("Overview");
+  const [tab, setTabRaw] = useState<Tab>("Overview");
+  const setTab = (t: Tab) => {
+    clearToast();
+    setTabRaw(t);
+    requestAnimationFrame(() => document.getElementById(`tab-${t}`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }));
+  };
   const [filter, setFilter] = useState("all");
   const [adding, setAdding] = useState(false);
   const [sendTo, setSendTo] = useState<Guest[] | null>(null);
@@ -93,7 +99,7 @@ export default function EventDashboard() {
     );
 
   const t = view ? themes[view.event.theme] : null;
-  const notInvited = view?.guests.filter((g) => !g.invited_at) ?? [];
+  const notInvited = view?.guests.filter((g) => !g.invited_at && g.rsvp === "pending") ?? [];
   const goingOrMaybe = view?.guests.filter((g) => g.rsvp === "yes" || g.rsvp === "maybe").length ?? 0;
   const channelSummary = (gs: Guest[]) =>
     Object.entries(gs.reduce<Record<string, number>>((a, g) => ((a[channelFor(g)] = (a[channelFor(g)] ?? 0) + 1), a), {}))
@@ -139,10 +145,10 @@ export default function EventDashboard() {
 
             <StatTiles view={view} onFilter={(f) => { setFilter(f); setTab("Guests"); }} />
 
-            <nav className="-mx-4 overflow-x-auto px-4" aria-label="Dashboard sections">
+            <nav className="overflow-x-auto" aria-label="Dashboard sections">
               <div className="flex gap-1 rounded-xl bg-[#EEF0F3] p-1" role="tablist">
                 {TABS.map((x) => (
-                  <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)} className={`min-h-10 shrink-0 grow rounded-lg px-3 text-sm font-semibold ${tab === x ? "bg-white shadow-sm" : "text-[#4B5563]"}`}>
+                  <button key={x} id={`tab-${x}`} role="tab" aria-selected={tab === x} onClick={() => setTab(x)} className={`min-h-10 min-w-0 flex-auto rounded-lg px-1.5 text-[13px] font-semibold sm:px-3 lg:text-sm ${tab === x ? "bg-white shadow-sm" : "text-[#4B5563]"}`}>
                     {x}
                   </button>
                 ))}
@@ -176,7 +182,7 @@ export default function EventDashboard() {
         )}
       </main>
 
-      {view && (
+      {view && tab !== "Chase" && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E5E7EB] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
           <div className="mx-auto grid h-16 max-w-3xl grid-cols-3 gap-2 px-4 py-2">
             <button className="rounded-xl border border-[#E5E7EB] font-semibold" onClick={() => setAdding(true)}>+ Guests</button>

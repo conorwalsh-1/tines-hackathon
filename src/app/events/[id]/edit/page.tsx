@@ -10,11 +10,19 @@ import { ErrorCard } from "@/components/org/ui";
 
 export default function EditEvent() {
   const { id } = useParams<{ id: string }>();
+  // During client navigation the URL can lag one render behind; re-render until the id appears.
+  const [, bump] = useState(0);
+  useEffect(() => {
+    if (id) return;
+    const t = setTimeout(() => bump((n) => n + 1), 30);
+    return () => clearTimeout(t);
+  });
   const router = useRouter();
   const [event, setEvent] = useState<Event | null>(null);
   const [err, setErr] = useState(false);
   const load = useCallback(async () => {
     setErr(false);
+    if (!id) return; // URL not updated yet during client navigation
     const r = await orgApi("get_dashboard", { event_id: id });
     if (r.ok) setEvent(r.data.event);
     else if (r.status === 401) router.replace("/login");

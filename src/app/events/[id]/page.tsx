@@ -23,6 +23,13 @@ type Tab = (typeof TABS)[number];
 
 export default function EventDashboard() {
   const { id } = useParams<{ id: string }>();
+  // During client navigation the URL can lag one render behind; re-render until the id appears.
+  const [, bump] = useState(0);
+  useEffect(() => {
+    if (id) return;
+    const t = setTimeout(() => bump((n) => n + 1), 30);
+    return () => clearTimeout(t);
+  });
   const router = useRouter();
   const toast = useToast();
   const clearToast = useClearToast();
@@ -44,6 +51,7 @@ export default function EventDashboard() {
   const [outboxKey, setOutboxKey] = useState(0);
 
   const load = useCallback(async () => {
+    if (!id) return; // URL not updated yet during client navigation
     const r = await orgApi("get_dashboard", { event_id: id });
     if (r.ok) {
       setView(r.data);

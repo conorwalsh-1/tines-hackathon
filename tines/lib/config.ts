@@ -2,10 +2,9 @@
 // <volume>/config.json, which the `admin_set_config` action writes. Never from git.
 import { ROOT } from "./store";
 
-export const CONFIG_KEYS = [
-  "APP_URL", "RSVPAY_API_SECRET", "RSVPAY_ADMIN_SECRET", "RSVPAY_NOTIFY_URL", "RSVPAY_NOTIFY_SECRET",
-  "RESEND_API_KEY", "RESEND_FROM", "GOOGLE_PLACES_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL",
-] as const;
+// Keys admin_set_config may store. APP_URL, the notify URL and secrets come from the 3B environment only.
+export const CONFIG_KEYS = ["RESEND_API_KEY", "RESEND_FROM", "GOOGLE_PLACES_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"] as const;
+const ENV_ONLY = new Set(["APP_URL", "HEADCOUNT_API_SECRET", "HEADCOUNT_ADMIN_SECRET", "HEADCOUNT_NOTIFY_URL", "HEADCOUNT_NOTIFY_SECRET"]);
 
 let file: Record<string, string> = {};
 
@@ -14,7 +13,7 @@ export async function loadConfig(): Promise<void> {
   file = (await f.exists()) ? await f.json().catch(() => ({})) : {};
 }
 
-export const setting = (k: string): string | undefined => process.env[k] || file[k] || undefined;
+export const setting = (k: string): string | undefined => process.env[k] || (ENV_ONLY.has(k) ? undefined : file[k]) || undefined;
 
 export async function saveConfig(patch: Record<string, string | null>): Promise<string[]> {
   await loadConfig();

@@ -1,7 +1,7 @@
 // Organiser API (old Story B). Login routes are open; every other route needs a session.
-import type { CustomQuestion, Event, EventSummary, Guest, Organiser, Poll, Theme } from "./types";
+import type { CustomQuestion, Event, Message, EventSummary, Guest, Organiser, Poll, Theme } from "./types";
 import type { EventRec, GuestRec, MessageRec, OrganiserRec, PollRec, SearchRec, SessionRec, SuggestionRec, VoteRec } from "./model";
-import { get, list, put, resetToSeed } from "./store";
+import { get, list, put, resetDemoData } from "./store";
 import { amountFor, ApiError, computeStats, fail, firstName, newId, normPhone, now, pollView, randomId, validEmail } from "./rules";
 import { notify } from "./messaging";
 import { broadcast, callList, changedFields, chaseDrafts, runScheduler, venueSearch } from "./jobs";
@@ -20,7 +20,7 @@ async function requestLogin(d: Data) {
   const token = randomId(32);
   await put<SessionRec>("sessions", token, { session_token: token, organiser_id: org.organiser_id, kind: "magic", expires_at: new Date(Date.now() + 15 * 60_000).toISOString(), used: false });
   const link = `${(setting("APP_URL") ?? "http://localhost:3000").replace(/\/$/, "")}/auth/${token}`;
-  const fakeEvent = { event_id: "", organiser_id: org.organiser_id, title: "RSVPay", starts_at: now(), rsvp_deadline: now(), venue_name: "", venue_address: "", venue_maps_url: null } as unknown as EventRec;
+  const fakeEvent = { event_id: "", organiser_id: org.organiser_id, title: "headCount", starts_at: now(), rsvp_deadline: now(), venue_name: "", venue_address: "", venue_maps_url: null } as unknown as EventRec;
   await notify({ event: fakeEvent, organiser: org, type: "magic_link", vars: { invite_url: link } });
   return { sent: true as const };
 }
@@ -52,6 +52,7 @@ export async function sessionOrganiser(token: unknown): Promise<OrganiserRec> {
 }
 
 // ---------- helpers ----------
+const pubMsg = ({ batch_id: _b, to: _t, provider_ref: _p, ...m }: MessageRec): Message => m;
 async function ownEvent(ctx: Ctx, id: unknown): Promise<EventRec> {
   const e = await get<EventRec>("events", String(id ?? ""));
   if (!e || e.organiser_id !== ctx.organiser.organiser_id) fail(404, "Event not found");
@@ -124,7 +125,6 @@ async function addGuests(d: Data, ctx: Ctx) {
   if (!Array.isArray(d.guests)) fail(400, "guests must be an array");
   const existing = await eventGuests(e.event_id);
   const seen = new Set(existing.flatMap((g) => [g.email?.toLowerCase(), g.phone].filter(Boolean) as string[]));
-  const groups = new Map(existing.filter((g) => g.group_id).map((g) => [g.group_id!, g.group_id!]));
   const added: Guest[] = [], skipped: string[] = [], invalid: { row: number; reason: string }[] = [];
   for (const [i, row] of (d.guests as Data[]).entries()) {
     const name = String(row?.name ?? "").trim();
@@ -136,7 +136,8 @@ async function addGuests(d: Data, ctx: Ctx) {
     if (!email && !phone) { invalid.push({ row: i, reason: "Needs an email or a phone" }); continue; }
     if ((email && seen.has(email)) || (phone && seen.has(phone))) { skipped.push(name); continue; }
     let group_id: string | null = null;
-    if (row?.group) { const label = `${e.event_id}:${String(row.group).trim().toLowerCase()}`; group_id = groups.get(label) ?? newId("grp"); groups.set(label, group_id); }
+    // Same label in the same event → same group, across calls.
+    if (row?.group) group_id = `grp_${Bun.hash(`${e.event_id}:${String(row.group).trim().toLowerCase()}`).toString(36)}`;
     const g: GuestRec = {
       guest_id: newId("g"), event_id: e.event_id, token: randomId(24), group_id, name, email, phone,
       rsvp: "pending", plus_one: false, plus_one_name: null, dietary: null, answers: {},
@@ -171,15 +172,14 @@ async function polls(eventId: string): Promise<Poll[]> {
 async function getDashboard(d: Data, ctx: Ctx) {
   const e = await ownEvent(ctx, d.event_id);
   const [guests, ps, msgs] = await Promise.all([eventGuests(e.event_id), polls(e.event_id), list<MessageRec>("messages", (m) => m.event_id === e.event_id && m.status !== "draft")]);
-  return { event: e, stats: computeStats(guests), guests: guests.sort((a, b) => a.name.localeCompare(b.name)), polls: ps, recent_messages: msgs.sort(byCreated).slice(0, 10) };
+  return { event: e, stats: computeStats(guests), guests: guests.sort((a, b) => a.name.localeCompare(b.name)), polls: ps, recent_messages: msgs.sort(byCreated).slice(0, 10).map(pubMsg) };
 }
 
 async function markCashPaid(d: Data, ctx: Ctx) {
   const { guest: g } = await ownGuest(ctx, d.guest_id);
-  if (g.payment_status === "paid_online") fail(409, "Already paid online");
-  const next: GuestRec = d.paid === true
-    ? { ...g, payment_status: "paid_cash", payment_method: "cash" }
-    : { ...g, payment_status: g.payment_status === "paid_cash" ? "unpaid" : g.payment_status };
+  if (d.paid === true && g.payment_status !== "unpaid") fail(409, g.payment_status === "paid_cash" ? "Already marked as paid" : "This guest doesn't owe anything");
+  if (d.paid !== true && g.payment_status !== "paid_cash") fail(409, "This guest isn't marked as paid in cash");
+  const next: GuestRec = d.paid === true ? { ...g, payment_status: "paid_cash", payment_method: "cash" } : { ...g, payment_status: "unpaid" };
   return { guest: await put("guests", g.guest_id, next) };
 }
 
@@ -188,10 +188,11 @@ async function createPoll(d: Data, ctx: Ctx) {
   const e = await ownEvent(ctx, d.event_id);
   if (d.type !== "date" && d.type !== "venue") fail(400, "type must be date or venue");
   if (!String(d.question ?? "").trim()) fail(400, "question is required");
-  if (!Array.isArray(d.options) || d.options.length < 2) fail(400, "A poll needs at least 2 options");
+  const opts = Array.isArray(d.options) ? (d.options as unknown[]).filter((o): o is Data => !!o && typeof o === "object" && (typeof (o as Data).label === "string" || typeof (o as Data).value === "string")) : [];
+  if (opts.length < 2) fail(400, "A poll needs at least 2 options");
   const p: PollRec = {
     poll_id: newId("poll"), event_id: e.event_id, type: d.type, question: String(d.question).trim(),
-    options: (d.options as Data[]).map((o) => ({ option_id: newId("opt"), label: String(o.label ?? o.value), value: String(o.value ?? o.label) })),
+    options: opts.map((o) => ({ option_id: newId("opt"), label: String(o.label ?? o.value), value: String(o.value ?? o.label) })),
     closes_at: isIso(d.closes_at) ? d.closes_at : null, status: "open", winner_option_id: null,
   };
   await put("polls", p.poll_id, p);
@@ -269,7 +270,7 @@ async function chaseList(d: Data, ctx: Ctx) {
   const e = await ownEvent(ctx, d.event_id);
   const chase = await list<MessageRec>("messages", (m) => m.event_id === e.event_id && m.type === "chase" && !!m.batch_id);
   const batch = d.batch_id ?? chase.sort(byCreated)[0]?.batch_id;
-  const drafts = chase.filter((m) => m.batch_id === batch && m.status === "draft");
+  const drafts = chase.filter((m) => m.batch_id === batch && m.status === "draft").map(pubMsg);
   return { status: "done" as const, drafts, call_list: callList(e, await eventGuests(e.event_id)) };
 }
 
@@ -295,21 +296,23 @@ async function chaseSend(d: Data, ctx: Ctx) {
 async function getOutbox(d: Data, ctx: Ctx) {
   const e = await ownEvent(ctx, d.event_id);
   const messages = await list<MessageRec>("messages", (m) => m.event_id === e.event_id && m.status !== "draft");
-  return { messages: messages.sort(byCreated).slice(0, 200) };
+  return { messages: messages.sort(byCreated).slice(0, 200).map(pubMsg) };
 }
 
 // ---------- admin (backend-internal, not in the contract) ----------
 async function resetDemo(d: Data, ctx: Ctx) {
   if (d.confirm !== "RESET" || ctx.organiser.organiser_id !== "org_demo") fail(400, 'Send {"confirm":"RESET"} as the demo organiser');
-  await resetToSeed();
+  await resetDemoData();
   return { reset: true };
 }
 async function adminSetConfig(d: Data, ctx: Ctx) {
-  // First call sets the admin secret (the route URL is already secret); later calls must repeat it.
+  // Only works when the admin secret is set in the step's 3B environment (never through the API),
+  // and only for provider keys: URLs that messages go to can't be changed from outside.
+  const secret = process.env.HEADCOUNT_ADMIN_SECRET;
   const given = typeof d.admin_secret === "string" ? d.admin_secret : "";
-  const secret = setting("RSVPAY_ADMIN_SECRET");
-  if (ctx.organiser.organiser_id !== "org_demo" || given.length < 16 || (secret && !timingSafeEqual(given, secret))) fail(401, "admin only");
-  return { keys: await saveConfig({ ...(d.values ?? {}), ...(secret ? {} : { RSVPAY_ADMIN_SECRET: given }) }) };
+  if (!secret || secret.length < 16 || !timingSafeEqual(given, secret)) fail(401, "admin only");
+  void ctx;
+  return { keys: await saveConfig(d.values ?? {}) };
 }
 
 export const openOrgActions: Record<string, (d: Data) => Promise<unknown>> = { request_login: requestLogin, verify_login: verifyLogin, demo_login: demoLogin };
@@ -318,5 +321,5 @@ export const orgActions: Record<string, (d: Data, ctx: Ctx) => Promise<unknown>>
   get_dashboard: getDashboard, mark_cash_paid: markCashPaid, create_poll: createPoll, close_poll: closePoll,
   venue_search: venueSearchAction, venue_results: venueResults, set_venue: setVenue,
   chase_drafts: chaseDraftsAction, chase_list: chaseList, chase_send: chaseSend, get_outbox: getOutbox,
-  run_scheduler_now: async () => runScheduler(), reset_demo: resetDemo, admin_set_config: adminSetConfig,
+  run_scheduler_now: async (_d, ctx) => runScheduler(new Date(), ctx.organiser.organiser_id), reset_demo: resetDemo, admin_set_config: adminSetConfig,
 };

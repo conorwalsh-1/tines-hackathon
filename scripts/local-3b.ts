@@ -1,15 +1,15 @@
-// Local stand-in for 3B: serves each RSVPay route by piping the raw HTTP request into the step's
-// script.ts, exactly as 3B does. Data goes to RSVPAY_DATA_DIR (default ./.local-3b, git-ignored).
-//   bun scripts/local-3b.ts        → http://localhost:8787/rsvpay-guest, /rsvpay-org, /rsvpay-notify
+// Local stand-in for 3B: serves each headCount route by piping the raw HTTP request into the step's
+// script.ts, exactly as 3B does. Data goes to HEADCOUNT_DATA_DIR (default ./.local-3b, git-ignored).
+//   bun scripts/local-3b.ts        → http://localhost:8787/headcount-guest, /headcount-org, /headcount-notify
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "..");
 const steps: Record<string, string> = {
-  "/rsvpay-guest": "space/RSVPay Guest API/Guest API",
-  "/rsvpay-org": "space/RSVPay Organiser API/Organiser API",
-  "/rsvpay-notify": "space/RSVPay Notifications/Send notification",
+  "/headcount-guest": "space/headCount Guest API/Guest API",
+  "/headcount-org": "space/headCount Organiser API/Organiser API",
+  "/headcount-notify": "space/headCount Notifications/Send notification",
 };
-const env = { ...process.env, RSVPAY_DATA_DIR: process.env.RSVPAY_DATA_DIR ?? resolve(root, ".local-3b") };
+const env = { ...process.env, HEADCOUNT_DATA_DIR: process.env.HEADCOUNT_DATA_DIR ?? resolve(root, ".local-3b") };
 const port = Number(process.env.PORT ?? 8787);
 
 Bun.serve({

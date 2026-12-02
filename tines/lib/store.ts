@@ -1,10 +1,10 @@
-// One JSON file per record in the `rsvpay` volume: /storage/rsvpay/<kind>/<id>.json.
+// One JSON file per record in the `headcount` volume: /storage/headcount/<kind>/<id>.json.
 // A write replaces one record atomically (temp file + rename), so two requests touching
 // different records never clobber each other. Data is small, so lists just read the folder.
 import { mkdir, readdir, rename, rm } from "node:fs/promises";
 import { buildSeed } from "./seed";
 
-export const ROOT = process.env.RSVPAY_DATA_DIR ?? "/storage/rsvpay";
+export const ROOT = process.env.HEADCOUNT_DATA_DIR ?? "/storage/headcount";
 
 export type Kind =
   | "organisers" | "sessions" | "events" | "guests" | "payments" | "polls" | "votes"
@@ -49,9 +49,14 @@ export async function ensureSeeded(): Promise<void> {
   await writeSeed();
 }
 
-export async function resetToSeed(): Promise<void> {
-  for (const k of ["organisers", "sessions", "events", "guests", "payments", "polls", "votes", "venue_searches", "venue_suggestions", "messages"])
-    await rm(`${ROOT}/${k}`, { recursive: true, force: true });
+// Restores the demo organiser's data only; other organisers' events are untouched.
+export async function resetDemoData(): Promise<void> {
+  const events = new Set((await list<{ event_id: string; organiser_id: string }>("events", (e) => e.organiser_id === "org_demo")).map((e) => e.event_id));
+  const polls = new Set((await list<{ poll_id: string; event_id: string }>("polls", (p) => events.has(p.event_id))).map((p) => p.poll_id));
+  const keys = buildSeed().keys;
+  for (const kind of ["guests", "payments", "polls", "venue_searches", "venue_suggestions", "messages", "events"] as Kind[])
+    for (const row of await list<Record<string, string>>(kind, (r) => events.has(r.event_id))) await del(kind, row[keys[kind]]);
+  for (const v of await list<{ vote_id: string; poll_id: string }>("votes", (v) => polls.has(v.poll_id))) await del("votes", v.vote_id);
   await writeSeed();
 }
 

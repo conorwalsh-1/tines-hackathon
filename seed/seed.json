@@ -1,0 +1,411 @@
+{
+  "organisers": [
+    {
+      "organiser_id": "org_demo",
+      "name": "Demo Organiser",
+      "email": "demo@rsvpay.test"
+    }
+  ],
+  "sessions": [
+    {
+      "session_token": "sess_demo",
+      "organiser_id": "org_demo",
+      "kind": "session",
+      "expires_at": null,
+      "used": false
+    }
+  ],
+  "events": [
+    {
+      "event_id": "evt_xmas",
+      "organiser_id": "org_demo",
+      "title": "Team Christmas Party",
+      "theme": "christmas",
+      "description": "Festive food, a DJ and questionable jumpers.",
+      "starts_at": "2026-12-18T19:30:00Z",
+      "ends_at": "2026-12-18T23:30:00Z",
+      "venue_name": "The Locke Bar",
+      "venue_address": "3 George's Quay, Limerick",
+      "venue_maps_url": null,
+      "area": "Limerick",
+      "price_cents": 2500,
+      "currency": "EUR",
+      "capacity": 40,
+      "rsvp_deadline": "2026-12-12T23:59:00Z",
+      "status": "sent",
+      "show_guest_list": true,
+      "custom_questions": [
+        {
+          "id": "q_song",
+          "label": "Any song requests?",
+          "type": "text"
+        }
+      ],
+      "version": 1,
+      "updated_at": "2026-11-20T10:00:00Z"
+    }
+  ],
+  "guests": [
+    {
+      "event_id": "evt_xmas",
+      "token": "tok_aoife",
+      "group_id": "grp_1",
+      "email": "aoife@rsvpay.test",
+      "phone": "+353870000001",
+      "rsvp": "yes",
+      "plus_one": false,
+      "plus_one_name": null,
+      "dietary": null,
+      "answers": {},
+      "preferred_channel": "email",
+      "channel_consent": false,
+      "payment_method": "online",
+      "payment_status": "paid_online",
+      "amount_due_cents": 2500,
+      "paid_by_guest_id": null,
+      "invited_at": "2026-11-20T10:00:00Z",
+      "responded_at": "2026-11-21T18:00:00Z",
+      "last_nudged_at": null,
+      "guest_id": "g_aoife",
+      "name": "Aoife Byrne"
+    },
+    {
+      "event_id": "evt_xmas",
+      "token": "tok_cian",
+      "group_id": "grp_1",
+      "email": "cian@rsvpay.test",
+      "phone": "+353870000002",
+      "rsvp": "yes",
+      "plus_one": false,
+      "plus_one_name": null,
+      "dietary": null,
+      "answers": {},
+      "preferred_channel": "email",
+      "channel_consent": false,
+      "payment_method": "online",
+      "payment_status": "paid_online",
+      "amount_due_cents": 2500,
+      "paid_by_guest_id": "g_aoife",
+      "invited_at": "2026-11-20T10:00:00Z",
+      "responded_at": "2026-11-21T18:00:00Z",
+      "last_nudged_at": null,
+      "guest_id": "g_cian",
+      "name": "Cian Byrne"
+    },
+    {
+      "event_id": "evt_xmas",
+      "token": "tok_niamh",
+      "group_id": null,
+      "email": "niamh@rsvpay.test",
+      "phone": "+353870000003",
+      "rsvp": "yes",
+      "plus_one": true,
+      "plus_one_name": "Tom",
+      "dietary": null,
+      "answers": {},
+      "preferred_channel": "whatsapp",
+      "channel_consent": true,
+      "payment_method": "cash",
+      "payment_status": "unpaid",
+      "amount_due_cents": 5000,
+      "paid_by_guest_id": null,
+      "invited_at": "2026-11-20T10:00:00Z",
+      "responded_at": "2026-11-21T18:00:00Z",
+      "last_nudged_at": null,
+      "guest_id": "g_niamh",
+      "name": "Niamh Ryan"
+    },
+    {
+      "event_id": "evt_xmas",
+      "token": "tok_sean",
+      "group_id": null,
+      "email": null,
+      "phone": "+353870000004",
+      "rsvp": "pending",
+      "plus_one": false,
+      "plus_one_name": null,
+      "dietary": null,
+      "answers": {},
+      "preferred_channel": "sms",
+      "channel_consent": true,
+      "payment_method": "none",
+      "payment_status": "unpaid",
+      "amount_due_cents": 2500,
+      "paid_by_guest_id": null,
+      "invited_at": "2026-11-20T10:00:00Z",
+      "responded_at": null,
+      "last_nudged_at": null,
+      "guest_id": "g_sean",
+      "name": "Seán Murphy"
+    },
+    {
+      "event_id": "evt_xmas",
+      "token": "tok_ciara",
+      "group_id": null,
+      "email": "ciara@rsvpay.test",
+      "phone": "+353870000005",
+      "rsvp": "maybe",
+      "plus_one": false,
+      "plus_one_name": null,
+      "dietary": null,
+      "answers": {},
+      "preferred_channel": "email",
+      "channel_consent": false,
+      "payment_method": "none",
+      "payment_status": "unpaid",
+      "amount_due_cents": 2500,
+      "paid_by_guest_id": null,
+      "invited_at": "2026-11-20T10:00:00Z",
+      "responded_at": "2026-11-21T18:00:00Z",
+      "last_nudged_at": null,
+      "guest_id": "g_ciara",
+      "name": "Ciara Kelly"
+    },
+    {
+      "event_id": "evt_xmas",
+      "token": "tok_darragh",
+      "group_id": null,
+      "email": "darragh@rsvpay.test",
+      "phone": "+353870000006",
+      "rsvp": "yes",
+      "plus_one": false,
+      "plus_one_name": null,
+      "dietary": "vegetarian",
+      "answers": {},
+      "preferred_channel": "email",
+      "channel_consent": false,
+      "payment_method": "online",
+      "payment_status": "unpaid",
+      "amount_due_cents": 2500,
+      "paid_by_guest_id": null,
+      "invited_at": "2026-11-20T10:00:00Z",
+      "responded_at": "2026-11-21T18:00:00Z",
+      "last_nudged_at": null,
+      "guest_id": "g_darragh",
+      "name": "Darragh O'Neill"
+    },
+    {
+      "event_id": "evt_xmas",
+      "token": "tok_oisin",
+      "group_id": null,
+      "email": "oisin@rsvpay.test",
+      "phone": "+353870000007",
+      "rsvp": "pending",
+      "plus_one": false,
+      "plus_one_name": null,
+      "dietary": null,
+      "answers": {},
+      "preferred_channel": "email",
+      "channel_consent": false,
+      "payment_method": "none",
+      "payment_status": "unpaid",
+      "amount_due_cents": 2500,
+      "paid_by_guest_id": null,
+      "invited_at": null,
+      "responded_at": null,
+      "last_nudged_at": null,
+      "guest_id": "g_oisin",
+      "name": "Oisín Walsh"
+    }
+  ],
+  "payments": [
+    {
+      "payment_session_id": "ps_seed_aoife",
+      "payment_id": "pay_seed_aoife",
+      "event_id": "evt_xmas",
+      "payer_guest_id": "g_aoife",
+      "covered_guest_ids": [
+        "g_aoife",
+        "g_cian"
+      ],
+      "amount_cents": 5000,
+      "status": "completed",
+      "stripe_session_id": "cs_test_seed_aoife",
+      "created_at": "2026-11-21T18:00:00Z",
+      "completed_at": "2026-11-21T18:00:00Z"
+    }
+  ],
+  "polls": [
+    {
+      "poll_id": "poll_date",
+      "event_id": "evt_xmas",
+      "type": "date",
+      "question": "Which night works best?",
+      "options": [
+        {
+          "option_id": "opt_17",
+          "label": "Thu 17 Dec",
+          "value": "2026-12-17T19:30:00Z"
+        },
+        {
+          "option_id": "opt_18",
+          "label": "Fri 18 Dec",
+          "value": "2026-12-18T19:30:00Z"
+        },
+        {
+          "option_id": "opt_19",
+          "label": "Sat 19 Dec",
+          "value": "2026-12-19T19:30:00Z"
+        }
+      ],
+      "closes_at": null,
+      "status": "open",
+      "winner_option_id": null
+    }
+  ],
+  "votes": [
+    {
+      "vote_id": "poll_date__g_aoife",
+      "poll_id": "poll_date",
+      "guest_id": "g_aoife",
+      "option_ids": [
+        "opt_18"
+      ],
+      "created_at": "2026-11-21T18:00:00Z"
+    },
+    {
+      "vote_id": "poll_date__g_cian",
+      "poll_id": "poll_date",
+      "guest_id": "g_cian",
+      "option_ids": [
+        "opt_18",
+        "opt_19"
+      ],
+      "created_at": "2026-11-21T18:00:00Z"
+    },
+    {
+      "vote_id": "poll_date__g_darragh",
+      "poll_id": "poll_date",
+      "guest_id": "g_darragh",
+      "option_ids": [
+        "opt_17"
+      ],
+      "created_at": "2026-11-21T18:00:00Z"
+    }
+  ],
+  "venue_searches": [
+    {
+      "search_id": "srch_demo",
+      "event_id": "evt_xmas",
+      "status": "done",
+      "area": "Limerick",
+      "headcount": 40,
+      "budget": "€€",
+      "notes": "",
+      "created_at": "2026-11-20T10:00:00Z"
+    }
+  ],
+  "venue_suggestions": [
+    {
+      "suggestion_id": "sug_demo_1",
+      "event_id": "evt_xmas",
+      "search_id": "srch_demo",
+      "place_id": "mock_1",
+      "name": "The Savoy Hotel",
+      "address": "Henry St, Limerick",
+      "rating": 4.6,
+      "rating_count": 1850,
+      "price_level": "PRICE_LEVEL_EXPENSIVE",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=The%20Savoy%20Hotel%20Henry%20St%2C%20Limerick",
+      "ai_reason": "Private function rooms for 40 with festive set menus.",
+      "rank": 1
+    },
+    {
+      "suggestion_id": "sug_demo_2",
+      "event_id": "evt_xmas",
+      "search_id": "srch_demo",
+      "place_id": "mock_2",
+      "name": "Dolans Warehouse",
+      "address": "3-4 Dock Rd, Limerick",
+      "rating": 4.6,
+      "rating_count": 3200,
+      "price_level": "PRICE_LEVEL_MODERATE",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=Dolans%20Warehouse%203-4%20Dock%20Rd%2C%20Limerick",
+      "ai_reason": "Lively venue with a DJ setup, ideal for a party crowd.",
+      "rank": 2
+    },
+    {
+      "suggestion_id": "sug_demo_3",
+      "event_id": "evt_xmas",
+      "search_id": "srch_demo",
+      "place_id": "mock_3",
+      "name": "The Locke Bar",
+      "address": "3 George's Quay, Limerick",
+      "rating": 4.5,
+      "rating_count": 2900,
+      "price_level": "PRICE_LEVEL_MODERATE",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=The%20Locke%20Bar%203%20George's%20Quay%2C%20Limerick",
+      "ai_reason": "Riverside pub with a private upstairs room and good food.",
+      "rank": 3
+    },
+    {
+      "suggestion_id": "sug_demo_4",
+      "event_id": "evt_xmas",
+      "search_id": "srch_demo",
+      "place_id": "mock_4",
+      "name": "The Stables Club",
+      "address": "University of Limerick, Castletroy",
+      "rating": 4.4,
+      "rating_count": 900,
+      "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=The%20Stables%20Club%20University%20of%20Limerick%2C%20Castletroy",
+      "ai_reason": "Budget-friendly with space for big groups.",
+      "rank": 4
+    },
+    {
+      "suggestion_id": "sug_demo_5",
+      "event_id": "evt_xmas",
+      "search_id": "srch_demo",
+      "place_id": "mock_5",
+      "name": "Absolute Hotel",
+      "address": "Sir Harry's Mall, Limerick",
+      "rating": 4.3,
+      "rating_count": 2100,
+      "price_level": "PRICE_LEVEL_MODERATE",
+      "maps_url": "https://www.google.com/maps/search/?api=1&query=Absolute%20Hotel%20Sir%20Harry's%20Mall%2C%20Limerick",
+      "ai_reason": "Modern riverside function room within budget.",
+      "rank": 5
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "msg_seed_1",
+      "event_id": "evt_xmas",
+      "guest_id": "g_aoife",
+      "guest_name": "Aoife Byrne",
+      "channel": "email",
+      "type": "invite",
+      "subject": "You're invited: Team Christmas Party",
+      "body": "Hi Aoife, you're invited to Team Christmas Party.",
+      "status": "sent",
+      "fallback_of": null,
+      "created_at": "2026-11-20T10:00:00Z"
+    },
+    {
+      "message_id": "msg_seed_2",
+      "event_id": "evt_xmas",
+      "guest_id": "g_niamh",
+      "guest_name": "Niamh Ryan",
+      "channel": "whatsapp",
+      "type": "invite",
+      "subject": null,
+      "body": "Hi Niamh, you're invited to Team Christmas Party 🎄",
+      "status": "simulated",
+      "fallback_of": null,
+      "created_at": "2026-11-20T10:00:00Z"
+    },
+    {
+      "message_id": "msg_seed_3",
+      "event_id": "evt_xmas",
+      "guest_id": "g_sean",
+      "guest_name": "Seán Murphy",
+      "channel": "sms",
+      "type": "invite",
+      "subject": null,
+      "body": "Hi Seán, you're invited to Team Christmas Party.",
+      "status": "simulated",
+      "fallback_of": null,
+      "created_at": "2026-11-20T10:00:00Z"
+    }
+  ]
+}

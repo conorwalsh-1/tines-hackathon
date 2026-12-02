@@ -13,7 +13,7 @@ export async function serve(api: "guest" | "org"): Promise<never> {
   if (req.method !== "POST") fail(405, "Use POST");
   await loadConfig();
   // The external_id route URL is the main secret. A Bearer secret is checked too when one is configured.
-  const secret = setting("RSVPAY_API_SECRET");
+  const secret = setting("HEADCOUNT_API_SECRET");
   const bearer = (req.headers["authorization"] ?? "").replace(/^Bearer\s+/i, "");
   if (secret && !timingSafeEqual(bearer, secret)) fail(401, "Unauthorized");
 

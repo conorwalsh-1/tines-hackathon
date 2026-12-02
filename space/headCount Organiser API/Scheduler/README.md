@@ -1,0 +1,1 @@
+**Scheduler** runs every hour (`cron = "7 * * * *"`): RSVP nudges (deadline < 48h), payment nudges (at most once per 48h), day-before reminders (event in 20–28h) and the organiser's daily digest (first run after 08:00 Europe/Dublin). The "Run reminders now" button runs the same code through `run_scheduler_now`. Mounts the `headcount` volume read-write.

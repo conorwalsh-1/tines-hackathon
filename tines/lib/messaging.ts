@@ -1,5 +1,5 @@
 // Notification router (old Story C): pick the channel, render the template, hand the message to the
-// "RSVPay Notifications" workflow, fall back to email on failure, and record every message.
+// "headCount Notifications" workflow, fall back to email on failure, and record every message.
 import type { Channel, MessageType } from "./types";
 import type { EventRec, GuestRec, MessageRec, OrganiserRec } from "./model";
 import { get, put } from "./store";
@@ -36,7 +36,7 @@ const T: Record<MessageType, [string, string, string]> = {
   poll_result: ["It's decided: {{poll_winner}}", "Hi {{guest_first_name}},\n\nThe vote is in: {{poll_winner}}.\n\n{{invite_url}}", "The vote is in: {{poll_winner}}. {{invite_url}}"],
   chase: ["{{event_title}}", "{{body}}", "{{body}}"],
   organiser_digest: ["Your daily summary: {{event_title}}", "{{digest_html}}", "{{digest_html}}"],
-  magic_link: ["Your RSVPay sign-in link", "Hi,\n\nTap to sign in (valid for 15 minutes):\n{{invite_url}}", "Sign in to RSVPay: {{invite_url}}"],
+  magic_link: ["Your headCount sign-in link", "Hi,\n\nTap to sign in (valid for 15 minutes):\n{{invite_url}}", "Sign in to headCount: {{invite_url}}"],
 };
 
 export const render = (tpl: string, vars: Vars) => tpl.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => vars[k] ?? "");
@@ -49,10 +49,10 @@ type Delivery = { status: "sent" | "simulated" | "failed"; provider_ref: string 
 interface To { name: string; email: string | null; phone: string | null }
 
 async function deliver(channel: Channel, to: To, subject: string | null, text: string): Promise<Delivery> {
-  const url = setting("RSVPAY_NOTIFY_URL");
+  const url = setting("HEADCOUNT_NOTIFY_URL");
   try {
     if (url) {
-      const secret = setting("RSVPAY_NOTIFY_SECRET");
+      const secret = setting("HEADCOUNT_NOTIFY_SECRET");
       const r = await fetch(url, {
         method: "POST", signal: AbortSignal.timeout(10_000),
         headers: { "content-type": "application/json", ...(secret ? { authorization: `Bearer ${secret}` } : {}) },
@@ -69,7 +69,7 @@ async function deliver(channel: Channel, to: To, subject: string | null, text: s
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(8_000),
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: setting("RESEND_FROM") ?? "RSVPay <onboarding@resend.dev>", to: [to.email], subject, text }),
+      body: JSON.stringify({ from: setting("RESEND_FROM") ?? "headCount <onboarding@resend.dev>", to: [to.email], subject, text }),
     });
     const j = (await r.json().catch(() => ({}))) as { id?: string; message?: string };
     return r.ok ? { status: "sent", provider_ref: j.id ?? null, error: null } : { status: "failed", provider_ref: null, error: j.message ?? `resend HTTP ${r.status}` };

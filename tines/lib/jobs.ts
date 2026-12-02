@@ -42,9 +42,9 @@ const H = 3600_000;
 const dublinDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Europe/Dublin" });
 const dublinHour = (d: Date) => Number(d.toLocaleString("en-GB", { timeZone: "Europe/Dublin", hour: "2-digit", hour12: false }));
 
-export async function runScheduler(nowDate = new Date()) {
+export async function runScheduler(nowDate = new Date(), organiserId?: string) {
   const t = nowDate.getTime();
-  const events = await list<EventRec>("events", (e) => e.status === "sent" && Date.parse(e.starts_at) > t);
+  const events = await list<EventRec>("events", (e) => e.status === "sent" && Date.parse(e.starts_at) > t && (!organiserId || e.organiser_id === organiserId));
   const messages = await list<MessageRec>("messages");
   let nudges = 0, reminders = 0, digests = 0;
   for (const e of events) {
@@ -169,12 +169,12 @@ export async function chaseDrafts(e: EventRec): Promise<string> {
       : it.situation.startsWith("said")
         ? `Hi ${it.first_name}! Looking forward to ${e.title}. Just a reminder to bring the ${it.amount} cash on the night, or pay online here: ${it.link}`
         : `Hi ${it.first_name}! So glad you're coming to ${e.title}. When you get a sec, the ${it.amount} can be paid here: ${it.link}`;
-    let body = (d?.body ?? fallback).trim();
+    let body = (typeof d?.body === "string" && d.body.trim() ? d.body : fallback).trim();
     if (it.channel !== "email" && body.length > 300) body = body.slice(0, 297) + "…";
     const g = guests.find((x) => x.guest_id === it.guest_id)!;
     const m: MessageRec = {
       message_id: newId("msg"), event_id: e.event_id, guest_id: g.guest_id, guest_name: g.name, channel: it.channel, type: "chase",
-      subject: it.channel === "email" ? (d?.subject ?? `${e.title}: a quick reminder`) : null, body, status: "draft",
+      subject: it.channel === "email" ? (typeof d?.subject === "string" && d.subject.trim() ? d.subject.trim().slice(0, 150) : `${e.title}: a quick reminder`) : null, body, status: "draft",
       fallback_of: null, created_at: now(), batch_id,
     };
     await put("messages", m.message_id, m);

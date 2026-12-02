@@ -42,11 +42,15 @@ async function submitRsvp(d: Data) {
   if (!CHANNELS.includes(d.preferred_channel)) fail(400, "preferred_channel must be email, sms or whatsapp");
   if (!METHODS.includes(d.payment_method)) fail(400, "payment_method must be online, cash or none");
   if (d.preferred_channel !== "email" && !g.phone) fail(400, "No phone number on file for SMS/WhatsApp");
+  const str = (v: unknown, max = 500) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+  const answers = Object.fromEntries(Object.entries(d.answers && typeof d.answers === "object" && !Array.isArray(d.answers) ? d.answers : {})
+    .filter(([, v]) => typeof v === "string").map(([k, v]) => [k.slice(0, 100), (v as string).slice(0, 1000)]));
   const plusOne = d.rsvp !== "no" && d.plus_one === true;
   const paid = g.payment_status === "paid_online" || g.payment_status === "paid_cash";
+  if (paid && d.rsvp !== "no" && plusOne !== g.plus_one) fail(409, "You've already paid, so ask the organiser to change your plus-one");
   const next: GuestRec = {
-    ...g, rsvp: d.rsvp, plus_one: plusOne, plus_one_name: plusOne ? (d.plus_one_name || null) : null,
-    dietary: d.dietary || null, answers: d.answers && typeof d.answers === "object" ? d.answers : {},
+    ...g, rsvp: d.rsvp, plus_one: plusOne, plus_one_name: plusOne ? str(d.plus_one_name, 100) : null,
+    dietary: str(d.dietary), answers,
     preferred_channel: d.preferred_channel, channel_consent: d.channel_consent === true,
     payment_method: d.rsvp === "yes" ? d.payment_method : (paid ? g.payment_method : "none"),
     responded_at: now(),
@@ -75,7 +79,7 @@ async function castVote(d: Data) {
 async function startPayment(d: Data) {
   const { guest: payer, event } = await byToken(d.token);
   if (event.price_cents === 0) fail(400, "This event is free");
-  const coverIds: string[] = Array.isArray(d.cover_guest_ids) ? d.cover_guest_ids.map(String) : [];
+  const coverIds: string[] = Array.isArray(d.cover_guest_ids) ? [...new Set(d.cover_guest_ids.map(String))] : [];
   const guests = await list<GuestRec>("guests", (g) => g.event_id === event.event_id);
   const covers: GuestRec[] = payer.payment_status === "unpaid" ? [payer] : [];
   for (const id of coverIds) {
@@ -107,9 +111,12 @@ async function completePayment(d: Data) {
   if (ev?.type !== "checkout.session.completed" || !obj) fail(400, "Expected a checkout.session.completed event");
   if (obj!.client_reference_id !== payer.token) fail(400, "client_reference_id does not match");
   if (obj!.amount_total !== p.amount_cents) fail(400, "amount_total does not match");
-  for (const id of p.covered_guest_ids) {
-    const g = await get<GuestRec>("guests", id);
-    if (!g) continue;
+  // Re-check against the guests as they are now: someone may have paid cash or changed their plus-one since checkout started.
+  const covered = await Promise.all(p.covered_guest_ids.map((id) => get<GuestRec>("guests", id)));
+  if (covered.some((g) => !g || g.payment_status !== "unpaid") || covered.reduce((s, g) => s + (g?.amount_due_cents ?? 0), 0) !== p.amount_cents)
+    fail(409, "Something changed since checkout started. Please start the payment again.");
+  for (const g of covered as GuestRec[]) {
+    const id = g.guest_id;
     await put("guests", id, { ...g, payment_status: "paid_online", payment_method: "online", paid_by_guest_id: id === payer.guest_id ? null : payer.guest_id });
   }
   await put("payments", p.payment_session_id, { ...p, status: "completed", stripe_session_id: obj!.id ?? null, completed_at: now() });
@@ -124,7 +131,7 @@ async function getCalendar(d: Data) {
   const { guest, event: e } = await byToken(d.token);
   const end = e.ends_at ?? new Date(Date.parse(e.starts_at) + 3 * 3600_000).toISOString();
   const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RSVPay//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//headCount//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
     `UID:${e.event_id}@rsvpay`, `SEQUENCE:${e.version}`, `DTSTAMP:${icsDate(now())}`,
     `DTSTART:${icsDate(e.starts_at)}`, `DTEND:${icsDate(end)}`,
     `SUMMARY:${icsText(e.title)}`, `DESCRIPTION:${icsText(e.description)}`,

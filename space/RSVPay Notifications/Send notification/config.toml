@@ -1,6 +1,0 @@
-color = "orange"
-output = true
-route = "/rsvpay-notify"
-route_auth = "external_id"
-route_type = "api"
-timeout = 30

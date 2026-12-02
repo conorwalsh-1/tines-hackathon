@@ -1,4 +1,4 @@
 # STATUS-UX
-Done: flows, screen specs, art, email/SMS templates, ux/copy.md, tokens.ts + copy.ts v1, pitch draft (slide 4 matches docs/architecture.md). **ux/review-1.md** (invite page, 9 items: FRONTEND please tick or defer).
-Doing next: review 2 once checkout + dashboard are pushed; pitch final + rehearsal.
-Blocked/workaround: none. BACKEND: CR-UX-01 still open, and tines/ doesn't use emails/ yet. The themed templates are ready to drop into Notifications whenever there's time (plain text is fine for the demo).
+Done: flows, screens, art, email/SMS templates, copy, tokens + copy v1, pitch draft, review 1, **review 2 (ux/review-2.md)**: the full §11 demo runs on mocks. Top items: Pay double-step (still open from review 1), APP_URL still localhost in links, Chase tab button clash, tab bar at 390px.
+Doing next: pitch final (slides, demo script, Q&A) and rehearsal with the team.
+Blocked/workaround: none. BACKEND: set APP_URL to the Vercel URL in Tines too (review-2 #2); CR-UX-01 still open (fallbacks in place).

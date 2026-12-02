@@ -21,3 +21,4 @@ node_modules/
 
 # Graphify output (each person builds their own)
 graphify-out/
+.local-3b/

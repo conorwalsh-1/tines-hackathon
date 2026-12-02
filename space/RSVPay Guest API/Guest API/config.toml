@@ -1,0 +1,6 @@
+color = "sky"
+output = true
+route = "/rsvpay-guest"
+route_auth = "external_id"
+route_type = "api"
+timeout = 30

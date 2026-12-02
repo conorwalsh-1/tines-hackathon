@@ -1,0 +1,6 @@
+color = "purple"
+output = true
+route = "/rsvpay-org"
+route_auth = "external_id"
+route_type = "api"
+timeout = 60

@@ -12,11 +12,15 @@ flowchart LR
   N -- "POST {action, data, session_token}" --> O
 
   subgraph T[Tines 3B]
-    G["Guest API<br/>/headcount-guest"]
-    O["Organiser API<br/>/headcount-org"]
-    S["Scheduler<br/>hourly cron"]
-    M["Notifications<br/>/headcount-notify"]
-    D[("volume: rsvpay<br/>one JSON file per record")]
+    subgraph W1[workflow: headCount API]
+      G["Guest API<br/>/headcount-guest"]
+      O["Organiser API<br/>/headcount-org"]
+      S["Scheduler<br/>hourly cron"]
+      D[("volume: headcount<br/>one JSON file per record")]
+    end
+    subgraph W2[workflow: headCount Notifications]
+      M["Send notification<br/>/headcount-notify"]
+    end
   end
 
   S --> O
@@ -41,5 +45,5 @@ flowchart LR
 - **Idempotent payments.** `complete_payment` on a finished session returns the same result without re-marking guests or re-sending the receipt, so webhook retries are safe.
 - **One file per record.** Storage is `/storage/headcount/<kind>/<id>.json`, written atomically, so concurrent requests never clobber each other; no database to run.
 - **Self-seeding.** The first request loads the demo scenario; `reset_demo` restores it for rehearsals.
-- **Three workflows, the tenant's full allowance.** Stories A to F map onto Guest API, Organiser API (+ Scheduler) and Notifications; shared code lives in `tines/lib`.
+- **Two workflows (the tenant allows 3 in total, one slot spare).** `headCount API` holds the Guest API, Organiser API and Scheduler steps, so they share one `headcount` volume; `headCount Notifications` is stateless. Stories A to F map onto these; shared code lives in `tines/lib`.
 - **Stripe** is a disabled production path (checkout session + signature check are written but off); the demo uses a test checkout.

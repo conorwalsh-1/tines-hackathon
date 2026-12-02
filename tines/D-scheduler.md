@@ -1,7 +1,7 @@
 # D. Scheduler (old Story D)
 
 **Purpose:** nudges, day-before reminders and the organiser's daily digest.
-**Step:** `Scheduler` in headCount Organiser API (`space/headCount Organiser API/Scheduler/script.ts`, code `runScheduler` in `lib/jobs.ts`).
+**Step:** `Scheduler` in headCount API (`space/headCount API/Scheduler/script.ts`, code `runScheduler` in `lib/jobs.ts`).
 **Trigger:** cron `7 * * * *` (hourly at :07), timeout 120 s. Manual: Organiser action `run_scheduler_now` (the app's "Run reminders now"), session required. Same code both ways.
 **Volume kinds:** reads `events guests messages organisers`; writes `guests.last_nudged_at`, `messages`.
 

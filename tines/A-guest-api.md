@@ -1,7 +1,7 @@
 # A. Guest API (old Story A)
 
 **Purpose:** everything a guest does from their personal invite link: view the invite, RSVP, vote, pay (test checkout), download the calendar file.
-**Workflow / step:** headCount Guest API / `Guest API` (`lib/server.ts` `serve("guest")`, code in `lib/guest.ts`).
+**Workflow / step:** headCount API / `Guest API` (`lib/server.ts` `serve("guest")`, code in `lib/guest.ts`).
 **Trigger:** `POST /headcount-guest`, `route_auth = external_id` (the URL is the secret). If `HEADCOUNT_API_SECRET` is set, also `Authorization: Bearer <secret>` (else `{ok:false,error:"Unauthorized",status:401}`). No session: every action is keyed by the guest's invite `token`.
 **Envelope:** request `{action, data}`; response always HTTP 200 `{ok:true,data}` or `{ok:false,error,status}`.
 **Volume kinds:** `guests`, `events`, `organisers`, `polls`, `votes`, `payments`, `messages` (via the router).

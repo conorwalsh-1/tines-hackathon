@@ -2,25 +2,30 @@
 
 Secrets and route URLs never go in git or chat. Share them in person; everyone puts them in `.env.local`.
 
-## 0. Put the 3 workflows live and prove Vercel → 3B works (riskiest unknown)
+## 0. Prove Vercel → 3B works (riskiest unknown)
 
-The tenant allows **3 workflows in total, counted across all branches**, so a draft branch can't hold our 3 while
-3B's example workflow still exists. The example has been removed from `space/`, so pushing `main` replaces it with
-ours. `route_auth = "external_id"` is a real 3B option (from the tenant's `/api/v1/openapi.json`): anyone holding
-the unguessable route URL can call it.
+1. **Done:** the workflows are live on 3B `main` as 2: **headCount API** (steps `Guest API`, `Organiser API`,
+   `Scheduler`; id `V1dgH7zx3gKW`) and **headCount Notifications** (id `XuDPeq_Z2NU7`). The tenant allows 3 workflows
+   in total and counts every workflow it has ever seen (including ones from deleted branches), so 3 separate
+   workflows were rejected; one slot is spare. `route_auth = "external_id"` is a real 3B option: anyone holding the
+   unguessable route URL can call it.
+2. **To do:** copy the 3 route URLs (`/headcount-guest`, `/headcount-org`, `/headcount-notify`) from the route
+   settings in 3B. They are not yet copied or tested from outside.
+3. Curl check from any machine outside 3B (this is what Vercel does), then the contract test.
+
+To redeploy after a code change:
 
 ```bash
 git checkout integration && git pull
-scripts/sync-lib.sh                       # copy tines/lib into each step
-scripts/space.sh push main --live         # removes the example, puts our 3 workflows live
-scripts/space.sh pull                     # bring back any ids/changes 3B committed
+scripts/space.sh pull                     # replaces space/ with 3B main; review and commit
+scripts/sync-lib.sh                       # copy tines/lib into each step; commit
+scripts/space.sh push <branch>            # one commit on top of that branch (space/ must be committed)
+scripts/space.sh push main --live         # deploy
 ```
 
-If 3B still rejects the push with "up to 3 workflows", delete the leftover example branch in 3B
-(`example-new-hire-onboarding-portal/filter-the-overview-by-department`) and push again.
+A draft branch that adds a NEW workflow is rejected by the limit; branches editing these 2 are fine.
 
-In 3B, check each workflow built without errors, then copy the route URLs for `/headcount-guest`, `/headcount-org`
-and `/headcount-notify` from the route settings. From any machine outside 3B (this is what Vercel does):
+Curl check:
 
 ```bash
 curl -s -X POST "$GUEST_URL" -H 'content-type: application/json' -d '{"action":"get_invite","data":{"token":"tok_darragh"}}'
@@ -32,11 +37,10 @@ Pass = `{"ok":true,"data":{"event":{"event_id":"evt_xmas",…`. Then put both UR
 npx tsx scripts/contract-test.ts --reset
 ```
 
-`submit_rsvp` followed by `get_dashboard` passing proves the Guest and Organiser workflows share the volume.
+Guest API and Organiser API are steps of one workflow, so they share the `headcount` volume (no cross-workflow sharing risk).
 
 **If a check fails:**
 - 401/403/redirect to sign-in → the route isn't `external_id`; check the step's route settings in 3B.
-- Dashboard doesn't see the RSVP (volumes not shared across workflows) → move the `Guest API` step folder into `headCount Organiser API/`, delete the now-empty `headCount Guest API/`, sync, push. No code change needed, and it frees a workflow slot.
 - Scheduler never runs → check the cron key in 3B's step settings. The demo uses the "Run reminders now" button anyway.
 
 ## 1. Outside services (sign up in the project tenant's name, not personal accounts if avoidable)
@@ -53,11 +57,11 @@ Everything works without these keys: email shows as `simulated`, the venue finde
 
 | Setting | Where | Value |
 |---|---|---|
-| `APP_URL` | Guest API, Organiser API | the Vercel URL (links in messages) |
-| `HEADCOUNT_NOTIFY_URL` | Guest API, Organiser API | the Notifications route URL |
+| `APP_URL` | headCount API | the Vercel URL (links in messages) |
+| `HEADCOUNT_NOTIFY_URL` | headCount API | the Notifications route URL |
 | `RESEND_API_KEY`, `RESEND_FROM` | Notifications | from Resend |
 | `GOOGLE_PLACES_API_KEY`, `ANTHROPIC_API_KEY` | Organiser API | from the providers |
-| `HEADCOUNT_API_SECRET` (optional) | Guest API, Organiser API | extra Bearer check; must equal `TINES_*_SECRET` in `.env.local` |
+| `HEADCOUNT_API_SECRET` (optional) | headCount API | extra Bearer check; must equal `TINES_*_SECRET` in `.env.local` |
 
 Set them as step environment variables or connectors in 3B. `APP_URL`, `HEADCOUNT_NOTIFY_URL` and every secret must come from 3B env.
 

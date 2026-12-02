@@ -1,7 +1,7 @@
 # B. Organiser API (old Story B)
 
 **Purpose:** everything the organiser does: sign in, create/edit events, manage guests, invites, dashboard, cash payments, polls, venues, chasing, outbox.
-**Workflow / step:** headCount Organiser API / `Organiser API` (`lib/server.ts` `serve("org")`, code in `lib/org.ts` and `lib/jobs.ts`).
+**Workflow / step:** headCount API / `Organiser API` (`lib/server.ts` `serve("org")`, code in `lib/org.ts` and `lib/jobs.ts`).
 **Trigger:** `POST /headcount-org`, `route_auth = external_id`. Optional Bearer `HEADCOUNT_API_SECRET` (same rule as the Guest API). Step timeout 60 s.
 **Auth model:** `request_login`, `verify_login`, `demo_login` are open. Every other action needs `session_token` (a record in `sessions`, kind `session`, 7 days). The demo session `sess_demo` never expires. Wrong or expired gives `{"ok":false,"error":"Please sign in again","status":401}`. Events and guests are scoped to the organiser (`404` for someone else's).
 **Volume kinds:** `organisers sessions events guests polls votes messages venue_searches venue_suggestions payments`.

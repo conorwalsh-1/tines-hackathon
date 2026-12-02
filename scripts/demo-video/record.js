@@ -26,7 +26,7 @@ const B = 'http://localhost:8787';
   await wait(3000);
 
   say("Organiser: one tap into the demo, the Christmas party dashboard");
-  await o.getByRole('button', { name: /try the demo/i }).click();
+  await o.getByRole('button', { name: /try the (live )?demo/i }).click();
   await wait(4500);
 
   await step('wizard', async () => {
@@ -50,7 +50,7 @@ const B = 'http://localhost:8787';
   await step('chase', async () => {
     say("Darragh hasn't paid: AI drafts a friendly chase in the party's tone");
     await tab('Chase').click(); await wait(1200);
-    await o.getByRole('button', { name: /draft chase/i }).click(); await wait(3000);
+    await o.getByRole('button', { name: /draft (chase|reminders)/i }).click(); await wait(3000);
     const box = o.locator('textarea').first(); await box.click(); await box.press('End'); await box.type(' See you Friday!', { delay: 50 }); await wait(1000);
     say("Edit, send, and anyone who'd rather a call is on the call list");
     await o.getByRole('button', { name: /^Send \d/ }).click(); await wait(1200);

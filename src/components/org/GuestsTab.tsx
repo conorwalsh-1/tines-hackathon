@@ -116,10 +116,10 @@ export function GuestsTab({ view, filter, setFilter, onAdd, onSend, onCash }: { 
                 className={btnSecondary}
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(`${location.origin}/i/${open.token}`);
+                    await navigator.clipboard.writeText(`${location.origin}${BASE}/i/${open.token}`);
                     toast("✓ Invite link copied");
                   } catch {
-                    toast(`${location.origin}/i/${open.token}`);
+                    toast(`${location.origin}${BASE}/i/${open.token}`);
                   }
                 }}
               >

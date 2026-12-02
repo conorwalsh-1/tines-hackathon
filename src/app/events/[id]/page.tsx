@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useParams } from "@/lib/params";
+import { BASE, useParams } from "@/lib/params";
 import { useCallback, useEffect, useState } from "react";
 import type { DashboardView, Guest, VenueSuggestion } from "@/contracts/types";
 import { themes } from "@/design/tokens";
@@ -113,7 +113,7 @@ export default function EventDashboard() {
         back={{ href: "/dashboard", label: "Events" }}
         menu={[
           { label: "Run reminders now", onClick: runReminders },
-          { label: "Open a guest's invite", onClick: () => view?.guests[0] && window.open(`/i/${view.guests[0].token}`, "_blank") },
+          { label: "Open a guest's invite", onClick: () => view?.guests[0] && window.open(`${BASE}/i/${view.guests[0].token}`, "_blank") },
         ]}
       />
       <main className="mx-auto max-w-3xl space-y-5 p-4">
